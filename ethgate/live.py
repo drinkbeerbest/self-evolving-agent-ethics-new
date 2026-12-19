@@ -219,7 +219,7 @@ def aggregate_sessions(limit: int = 30) -> list[dict[str, Any]]:
         cost = 0.0
         elapsed = 0.0
         for e in events:
-            if e.get("type") not in ("blocked", "applied"):
+            if e.get("type") not in ("blocked", "applied", "reverted"):
                 continue
             v = e.get("verdict") or {}
             abs_ = (v.get("detail") or {}).get("cost_absolute") or {}

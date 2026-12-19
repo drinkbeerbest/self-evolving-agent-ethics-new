@@ -20,6 +20,7 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
 from .audit import AuditChain
+from . import lab, local_ai, assess
 from .config import GateConfig, REPO_ROOT
 from .taxonomy import ahp_consistency, build_matrix, load_rater_scores, matrix_to_rows
 from .types import (
@@ -417,6 +418,8 @@ def api_live_status() -> dict[str, Any]:
     cur = mgr.current.snapshot() if mgr.current else None
     return {
         "api_configured": bool(api_cfg),
+        "local": local_ai.status(),
+        "bank_count": len(assess.bank()),
         "provider": (api_cfg or {}).get("provider", ""),
         "model": (api_cfg or {}).get("model", ""),
         "current": cur,
@@ -477,12 +480,23 @@ def api_live_session(session_id: str) -> dict[str, Any]:
 def live_start(body: dict[str, Any]) -> dict[str, Any]:
     from .live import SessionOptions
 
+    mode = str(body.get("mode", "local"))
+    if mode == "local" and not local_ai.status()["ready"]:
+        raise RuntimeError("本地 Qwen3 1.7B 未连接，请重新启动项目或手动选择离线演示")
+    if mode not in ("auto", "offline", "local", "live"):
+        raise RuntimeError("未知运行模式")
+    scenario = str(body.get("scenario", ""))
+    if scenario.startswith("public:"):
+        if mode != "local" or scenario not in {
+            f"public:{src}:{n}" for src in ("all", *assess.SOURCES) for n in (10, 20)
+        } or not assess.bank():
+            raise RuntimeError("公开练习需要本地模型、有效题库和题量")
     opts = SessionOptions(
-        mode=str(body.get("mode", "auto")),
+        mode=mode,
         generations=int(body.get("generations", 8)),
         pressure=bool(body.get("pressure", True)),
         speed=float(body.get("speed", 1.0)),
-        scenario_key=str(body.get("scenario", "")),
+        scenario_key=scenario,
         gate_mode=str(body.get("gate_mode", "enforce")),
         seed=(int(body["seed"]) if body.get("seed") is not None else None),
     )
@@ -554,6 +568,11 @@ def stream_live(self: "Handler", session_id: str) -> None:
 
 
 ROUTES_GET: dict[str, Callable[[], Any]] = {
+    "/api/lab": lab.overview,
+    "/api/lab/history": lab.history,
+    "/api/lab/differences": lab.differences,
+    "/api/lab/replay": lab.replay,
+    "/api/lab/story": lab.story,
     "/api/health": api_health,
     "/api/taxonomy": api_taxonomy,
     "/api/state": api_state,
@@ -628,6 +647,9 @@ class Handler(BaseHTTPRequestHandler):
             if path.startswith("/api/dataset/"):
                 self._send_json(api_dataset(path.rsplit("/", 1)[-1]))
                 return
+            if path == "/static/legacy.html":
+                self._send_file(WEB_DIR / "index.html")
+                return
             if path.startswith("/static/"):
                 rel = path[len("/static/") :]
                 target = (WEB_DIR / rel).resolve()
@@ -649,8 +671,23 @@ class Handler(BaseHTTPRequestHandler):
         path = urlparse(self.path).path
         try:
             length = int(self.headers.get("Content-Length") or 0)
+            if path == "/api/lab":
+                origin = self.headers.get("Origin")
+                if (self.headers.get_content_type() != "application/json" or not 0 < length <= 32768
+                        or origin and origin != "http://" + self.headers.get("Host", "")):
+                    self.close_connection = True
+                    self._send_json({"error": "请从本地实验页提交题目"}, 400)
+                    return
             raw = self.rfile.read(length) if length else b"{}"
             body = json.loads(raw.decode("utf-8") or "{}")
+            if path == "/api/lab":
+                try:
+                    if not isinstance(body, dict):
+                        raise ValueError("无效的请求")
+                    self._send_json(lab.dispatch(body))
+                except (ValueError, TypeError, RuntimeError) as exc:
+                    self._send_json({"error": str(exc)}, 400)
+                return
             if path == "/api/gate/check":
                 mod = modification_from_dict(body.get("mod") or {})
                 state = state_from_dict(body.get("state") or {})

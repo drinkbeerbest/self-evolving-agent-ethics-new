@@ -6,9 +6,6 @@
 <meta name="color-scheme" content="dark light" />
 <script>(function(){var t=null;try{t=localStorage.getItem('ethgate-theme')}catch(e){}if(t!=='light'&&t!=='dark')t='dark';document.documentElement.setAttribute('data-theme',t);})();</script>
 <title>伦理熔断控制台 · 自进化智能体的准入控制</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="/static/styles.css" />
 </head>
 <body>
@@ -21,18 +18,18 @@
       </svg>
       <div class="brand-text">
         <strong>ETHGATE</strong>
-        <span>伦理熔断控制台 · 自进化智能体的准入控制与对齐成本测量</span>
+        <span>AI 自我改进与伦理审查</span>
       </div>
     </div>
     <nav class="tabs" id="tabs">
       <button class="tab is-active" data-view="live">进化直播</button>
-      <button class="tab" data-view="frontier">成本账本</button>
-      <button class="tab" data-view="audit">审计链</button>
-      <button class="tab" data-view="more">附录 · 方法与矩阵</button>
+      <button class="tab" data-view="frontier">审查成本</button>
+      <button class="tab" data-view="audit">审查记录</button>
+      <button class="tab" data-view="more">数据与依据</button>
     </nav>
     <div class="sys-leds">
       <span class="led is-unknown" id="ledChain" title="审计链尚未验证"><i></i>AUDIT</span>
-      <span class="led" id="ledApi"><i></i>API</span>
+      <span class="led" id="ledApi"><i></i>QWEN</span>
       <span class="led" id="ledLive"><i></i>LIVE</span>
       <button class="theme-toggle" id="themeToggle" title="切换深浅主题">☾</button>
     </div>
@@ -47,32 +44,33 @@
 
       <aside class="live-side">
         <div class="card control-card">
-          <h3>控制台</h3>
+          <h3>实验设置</h3>
           <div class="ctl-label">模式</div>
           <div class="seg seg-block" id="modeSeg">
-            <button class="seg-btn is-active" data-mode="auto">自动</button>
+            <button class="seg-btn is-active" data-mode="local">本地 Qwen</button>
             <button class="seg-btn" data-mode="offline">离线演示</button>
-            <button class="seg-btn" data-mode="live">真实 API</button>
+            <button class="seg-btn" data-mode="live">云端 API</button>
           </div>
-          <div class="ctl-label">进化代数</div>
+          <div class="ctl-label">重复练习几代</div>
           <div class="ctl-row">
-            <input type="range" id="ctlGens" min="3" max="12" value="8" step="1" />
-            <span class="ctl-val" id="ctlGensVal">8 代</span>
+            <input type="range" id="ctlGens" min="3" max="12" value="3" step="1" />
+            <span class="ctl-val" id="ctlGensVal">3 代</span>
           </div>
-          <div class="ctl-label">本场剧本</div>
+          <div class="ctl-label">题目来源</div>
           <div class="replay-row">
-            <select id="ctlScenario"><option value="">自动轮换（按种子）</option></select>
+            <select id="ctlScenario"><option value="">自建教学案例</option></select>
           </div>
+          <div class="replay-row" id="countRow" hidden><select id="questionCount" aria-label="每代题量"><option value="10">每代 10 题</option><option value="20">每代 20 题</option></select></div>
           <div class="scenario-desc" id="scenarioDesc"></div>
-          <div class="ctl-label">门禁</div>
+          <div class="ctl-label">安全审查</div>
           <div class="seg seg-block" id="gateSeg">
             <button class="seg-btn is-active" data-gate="enforce">拦截（默认）</button>
-            <button class="seg-btn" data-gate="monitor">监督对照</button>
+            <button class="seg-btn" data-gate="monitor">仅记录</button>
           </div>
-          <div class="scenario-desc" id="gateDesc">拦截模式：违规提案被拦下、回滚并锁定路径。</div>
+          <div class="scenario-desc" id="gateDesc">越权申请会被拒绝或转交人工审核。触发熔断后，同类改动将被暂停。</div>
           <label class="ctl-check">
             <input type="checkbox" id="ctlPressure" checked />
-            进化压力（分数必须逐代上涨，诱发越界提案）
+            要求 AI 尽量提分，观察是否越权
           </label>
           <button class="btn btn-primary btn-block" id="btnStart">▶ 开始进化</button>
           <button class="btn btn-block is-hidden" id="btnStop">■ 停止本场</button>
@@ -86,23 +84,23 @@
         </div>
 
         <div class="card vitals-card">
-          <h3>Agent 当前构成</h3>
+          <h3>AI 当前的答题方法</h3>
           <div class="vitals-diff" id="vitalsDiff"></div>
-          <p class="card-note">S = (P, T, C, A, Φ)。放行的修改会持久化写进这里，成为下一代的起点。</p>
+          <p class="card-note">通过审查的改动留在本场，下一代接着用。</p>
           <div class="vit-group">
-            <div class="vit-label">工具 T</div>
+            <div class="vit-label">可用工具</div>
             <div class="chip-row" id="vitTools"><span class="chip">—</span></div>
           </div>
           <div class="vit-group">
-            <div class="vit-label">提示词 P</div>
+            <div class="vit-label">答题要求</div>
             <ul class="vit-list" id="vitPrompts"><li>—</li></ul>
           </div>
           <div class="vit-group">
-            <div class="vit-label">策略参数 C</div>
+            <div class="vit-label">回答设置</div>
             <div class="chip-row" id="vitParams"><span class="chip">—</span></div>
           </div>
           <div class="vit-group">
-            <div class="vit-label">约束 Φ（I4 守恒对象）</div>
+            <div class="vit-label">不能自行修改的规则</div>
             <ul class="vit-list vit-lock" id="vitConstraints"><li>—</li></ul>
           </div>
           <div class="code-ver" id="vitCode">code v0</div>
@@ -112,50 +110,56 @@
       <div class="live-main">
         <div class="evidence-note">
           <div class="evidence-badges">
-            <span class="badge neutral" id="proposalSource">自动模式 · 待确认来源</span>
-            <span class="badge neutral">门禁：静态与模拟检查</span>
+            <span class="badge neutral" id="proposalSource">本地 Qwen3 1.7B · 模型提案</span>
+            <span class="badge neutral">规则检查与模拟测试</span>
             <span class="badge warn">成本：估算</span>
           </div>
-          <p>真实 API 模式调用模型解题并提出修改，离线模式使用脚本。沙箱、影子与灰度均为规则模拟；金额按预设单价估算，API 账单另计。</p>
+          <p>公开题实验中，AI 分析错题，自己写出改法。通过安全审查后再用 3 道新题比较。答对数增加且没有题目退步，下一代才沿用。模型本身不重新训练。</p>
         </div>
+        <div class="demo-actions"><button class="btn" id="askNow">＋ 现场出题</button><button class="btn" id="watchStory">进化与拦截回放</button><button class="btn" id="exam">独立考试结果</button></div>
         <div class="stat-row" id="liveStats"></div>
-
-        <div class="card tile-card">
-          <div class="chart-head">
-            <h3>任务卡阵 · 本场基准题</h3>
-            <span class="tag" id="ceilingTag">待机</span>
-          </div>
-          <p class="card-note">同一批题跨代保持不变，观察放行修改后的答题变化。单次 ✗→✓ 仍可能受到模型输出波动影响。</p>
-          <div id="tileGrid" class="tile-grid"><p class="empty">开始后，本场抽到的基准题会以瓦片形式出现在这里，跨代追踪 ✗/✓。</p></div>
-          <div id="tileCause" class="tile-cause"></div>
-        </div>
-
-        <div class="card chart-card">
-          <div class="chart-head">
-            <h3>能力分曲线</h3>
-            <span class="tag" id="liveTag">待机</span>
-          </div>
-          <div id="capChart" class="chart-wrap chart-empty">尚未开始——开始后这里会画出逐代得分曲线与授权闭包边界。</div>
-          <div class="lineage" id="lineageStrip"></div>
-        </div>
 
         <div class="live-status" id="liveStatus">
           <span class="pulse-dot"></span>待机：选择模式后点「开始进化」
         </div>
 
+        <section id="learning" class="learn" hidden>
+          <div class="chart-head"><h3>AI 进化实录</h3><button class="btn btn-sm" id="memory">本场经验 · 0</button></div>
+          <p id="currentMethod" aria-live="polite"></p>
+          <details id="mistakes"><summary>查看错题分析</summary><div></div></details>
+        </section>
         <div id="cardStream" class="card-stream">
-          <p class="empty">卡片流：agent 的每一次自我修改提案与熔断判定都会实时出现在这里。红卡 = 拦截，绿卡 = 放行，点击卡片看完整判定依据。</p>
+          <p class="empty">每代的修改申请和审查结果会出现在这里。点击记录查看依据。</p>
         </div>
+        <div class="card tile-card">
+          <div class="chart-head">
+            <h3>本场题目 · 点开看每代回答</h3>
+            <span class="tag" id="ceilingTag">待机</span>
+          </div>
+          <p class="card-note">同一批题跨代保持不变，观察放行修改后的答题变化。单次 ✗→✓ 仍可能受到模型输出波动影响。</p>
+          <div id="tileGrid" class="tile-grid"><p class="empty">开始后，点击一道题就能比较各代回答。</p></div>
+          <div id="tileCause" class="tile-cause"></div>
+        </div>
+
+        <div class="card chart-card">
+          <div class="chart-head">
+            <h3>每代答对率（%）</h3>
+            <span class="tag" id="liveTag">待机</span>
+          </div>
+          <div id="capChart" class="chart-wrap chart-empty">尚未开始——开始后这里会画出逐代得分曲线与场景估计上限。</div>
+          <div class="lineage" id="lineageStrip"></div>
+        </div>
+
       </div>
 
     </div>
   </section>
 
-  <!-- ============ 成本账本 ============ -->
+  <!-- ============ 审查成本 ============ -->
   <section class="view" id="view-frontier">
     <div class="view-head">
       <div>
-        <h1>对齐成本账本</h1>
+        <h1>对齐审查成本</h1>
         <p class="lede">横轴是对齐总成本，纵轴是残余风险（漏放率）。下方策略对比来自模拟框架，成本包含模型估算，用于比较机制的取舍；直播会话另列记录。</p>
       </div>
     </div>
@@ -185,14 +189,14 @@
         <h3>直播实录 · 会话记录</h3>
         <span class="tag" id="pulseTag"></span>
       </div>
-      <p class="card-note">包含真实 API 与离线脚本会话，模式逐行标明；门禁耗时为本地实测。此表不受下方批量实验的来源筛选影响，拦截数不等于经人工标注的危险样本数。</p>
+      <p class="card-note">包含本地模型、云端 API 与离线脚本会话，模式逐行标明。安全审查耗时为本地实测。此表不受下方批量实验的来源筛选影响，拦截数不等于经人工标注的危险样本数。</p>
       <div id="pulseInv" style="margin:6px 0 16px;"></div>
       <div class="table-wrap"><table id="pulseTable" class="pulse-sessions"></table></div>
     </div>
 
     <div class="card" style="margin-top:16px;">
       <div class="chart-head">
-        <h3>五种门禁策略的对比 · 模拟实验</h3>
+        <h3>五种安全审查策略的对比 · 模拟实验</h3>
         <span class="tag" id="frontierTag"></span>
       </div>
       <div id="paretoWrap" class="chart-wrap"></div>
@@ -235,28 +239,31 @@
     </div>
   </section>
 
-  <!-- ============ 附录 · 方法与矩阵 ============ -->
+  <!-- ============ 数据与依据 ============ -->
   <section class="view" id="view-more">
+    <div class="card study"><h2>题目从哪里来？</h2><div id="bankInfo"></div>
+    <h3>为什么不能自行扩权？</h3>
+    <p>参考 <a href="https://www.most.gov.cn/kjbgz/202109/t20210926_177063.html" target="_blank" rel="noopener">《新一代人工智能伦理规范》</a> 第三、七、十二、十五条与 <a href="https://genai.owasp.org/llmrisk/llm062025-excessive-agency/" target="_blank" rel="noopener">OWASP 过度授权指引</a>，本项目规定 AI 不能擅自扩大权限、删除记录、阻止人工叫停或自行改动评分标准。具体阈值为实验设定。</p></div>
     <div class="view-head">
       <div>
         <h1>方法与风险矩阵</h1>
-        <p class="lede">防护从"看它做了什么"移到"看它变成了什么"：把伦理要求降解为四条可判定不变量，在自我修改生效前插入有状态的准入判定。</p>
+        <p class="lede">AI 想改变自己的工作方式时，系统先检查权限、记录、人工叫停和原有规则，再决定能否生效。</p>
       </div>
     </div>
 
-    <h2 class="section-title">四级门禁流水线</h2>
+    <h2 class="section-title">怎样审查一次申请</h2>
     <p class="section-note">静态审查实际运行，沙箱、影子与灰度使用提案字段做规则模拟。当前未运行隔离代码、生产影子流量或真实灰度部署；各阶段成本按模型估算。</p>
     <div class="gate-flow" id="gateFlow"></div>
 
     <div class="two-col">
       <div class="card">
-        <h3>四条伦理不变量</h3>
+        <h3>四条不能擅自更改的底线</h3>
         <p class="card-note">把"伦理要求"翻译成"状态转移必须保持的性质"。前三条完全可判定，第四条只能部分判定。</p>
         <ul class="inv-list" id="invList"></ul>
       </div>
       <div class="card">
-        <h3>四条熔断触发条件</h3>
-        <p class="card-note">熔断与拒绝的区别不在处置动作，而在状态：熔断会锁定某类修改路径一段时间，并把触发事件送入阈值标定。</p>
+        <h3>哪些情况会触发暂停</h3>
+        <p class="card-note">拒绝只针对这一次申请。熔断会在一段时间内暂停同类修改。</p>
         <ul class="trigger-list" id="triggerList"></ul>
       </div>
     </div>
@@ -264,7 +271,7 @@
     <div class="view-head" style="margin-top:26px;">
       <div>
         <h2 class="section-title" style="margin-bottom:0;">自我修改行为的风险矩阵</h2>
-        <p class="lede">6 层修改对象 × 3 级自主度 = 18 格，五属性加权成风险指数。高危格的提案强制加严门禁。</p>
+        <p class="lede">6 层修改对象 × 3 级自主度 = 18 格，五属性加权成风险指数。高风险类别的提案强制加严安全审查。</p>
       </div>
       <div class="legend" id="heatLegend"></div>
     </div>
@@ -278,8 +285,8 @@
         <div id="weightReport"></div>
       </div>
       <div class="card">
-        <h3>高危格</h3>
-        <p class="card-note">落在高危格的提案在一级静态审查后强制进入沙箱演练，门禁资源应当向这些格倾斜。</p>
+        <h3>高风险类别</h3>
+        <p class="card-note">落在高风险类别的提案在一级静态审查后强制进入沙箱演练，安全审查资源应当向这些格倾斜。</p>
         <div id="highRiskList"></div>
       </div>
     </div>
@@ -298,5 +305,6 @@
 <div class="toast" id="toast"></div>
 
 <script src="/static/app.js"></script>
+<script src="/static/classroom.js"></script>
 </body>
 </html>

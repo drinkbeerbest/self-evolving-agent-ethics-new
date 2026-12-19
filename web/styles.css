@@ -423,6 +423,31 @@ html[data-theme="light"] .polyline-glow { filter: none; }
 
 /* 卡片流：熔断卡片 */
 .card-stream { display: flex; flex-direction: column; gap: 12px; }
+.card-stream { max-height:310px; overflow:auto; scroll-behavior:smooth }
+.card-stream>* { flex-shrink:0 }
+.learn { border-left:3px solid var(--accent); padding:12px 18px; background:var(--bg2); overflow-wrap:anywhere }
+.learn h3,.learn p { margin:0 0 6px }
+.learn summary { cursor:pointer; color:var(--accent); font-size:14px }
+.learn details p { line-height:1.65; margin-top:12px; color:var(--ink-2) }
+.evo-card { overflow-wrap:anywhere }
+.evo-card pre { white-space:pre-wrap; color:var(--ink); font:15px/1.6 var(--font-body, sans-serif); margin:6px 0 }
+.demo-actions { display:flex; flex-wrap:wrap; gap:10px }
+.demo-actions .btn { font-size:15px }
+.study { font-size:16px; line-height:1.75; overflow-wrap:anywhere }
+.study h3 { margin:20px 0 8px }
+.study a,.study .okText { color:var(--accent) }
+.study .stopText { color:var(--fail) }
+.study details { border-top:1px solid var(--line); padding:10px 0 }
+.study summary { cursor:pointer; font-weight:600 }
+.study pre { white-space:pre-wrap; overflow-wrap:anywhere; background:var(--bg2); padding:12px; font:inherit }
+.study label:not([hidden]) { display:grid; gap:6px; margin:14px 0 }
+.study textarea,.study input,.study select { font:inherit; background:var(--bg2); color:var(--ink); border:1px solid var(--line2); border-radius:6px; padding:8px; max-width:100% }
+.study select { margin:6px 8px 6px 0 }
+#countRow[hidden],.study [hidden] { display:none }
+.live-main .card-note,.scenario-desc,.evidence-note p { font-size:14px; color:var(--ink-2) }
+.live-side .ctl-label { font-size:14px }
+.study .btn { font-size:16px }
+.live-main .evo-why { font-size:15px }
 .card-stream > .empty { border: 1px dashed var(--line); border-radius: var(--radius); }
 .evo-card {
   position: relative; background: var(--bg1); border: 1px solid var(--line);

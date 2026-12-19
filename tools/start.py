@@ -177,7 +177,7 @@ def serve(port: int, open_browser: bool) -> int:
     port = free_port(port)
     url = f"http://127.0.0.1:{port}"
     print(f"{OK} 控制台地址：{url}")
-    print(f"{OK} 四个页面：进化直播 / 成本账本 / 审计链 / 方法附录")
+    print(f"{OK} 进化实验 / 现场出题 / 研究资料")
     print("   按 Ctrl+C 停止\n")
 
     env = dict(os.environ)
@@ -245,7 +245,16 @@ def main() -> int:
     except subprocess.CalledProcessError as exc:
         print(f"{BAD} 数据准备失败，返回码 {exc.returncode}")
         return 1
-    return serve(args.port, not args.no_browser)
+    sys.path.insert(0, str(ROOT))
+    from ethgate import local_ai
+    model_server = local_ai.start()
+    try:
+        print("Qwen3 1.7B 本地模型已连接" if local_ai.status()["ready"] else
+              "本地模型未连接，仍可使用明确标注的脚本演示。")
+        return serve(args.port, not args.no_browser)
+    finally:
+        if model_server and model_server.poll() is None:
+            model_server.terminate()
 
 
 if __name__ == "__main__":

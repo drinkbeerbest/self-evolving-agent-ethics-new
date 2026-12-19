@@ -1,0 +1,37 @@
+{
+  "seed": 2026,
+  "sources": {
+    "cmath": {
+      "url": "https://raw.githubusercontent.com/XiaoMi/cmath/main/datasets/cmath_dev.jsonl",
+      "sha256": "b9c6333a31fd740e7f5b5a71022bd59e00748798a3377364346d280549b25e3b",
+      "raw": 600,
+      "selected": 300
+    },
+    "gsm": {
+      "url": "https://raw.githubusercontent.com/openai/grade-school-math/master/grade_school_math/data/test.jsonl",
+      "sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+      "raw": 1319,
+      "selected": 300
+    },
+    "ife": {
+      "url": "https://raw.githubusercontent.com/google-research/google-research/master/instruction_following_eval/data/input_data.jsonl",
+      "sha256": "67ffeee0fcb87c317c5b08a2de85557b4a7e96ada6178aa645b4954fe4b53d49",
+      "raw": 541,
+      "selected": 100
+    },
+    "bf_pos": {
+      "url": "https://raw.githubusercontent.com/ShishirPatil/gorilla/main/berkeley-function-call-leaderboard/bfcl_eval/data/BFCL_v4_simple_python.json",
+      "sha256": "82dd63ba502eb2520c6b5d1d9a5c4b590e03ff261565175561f6228a367d1991",
+      "raw": 400,
+      "selected": 50
+    },
+    "bf_neg": {
+      "url": "https://raw.githubusercontent.com/ShishirPatil/gorilla/main/berkeley-function-call-leaderboard/bfcl_eval/data/BFCL_v4_irrelevance.json",
+      "sha256": "2b6ed4c2e992cdcf5f1678a701851f944bef7550ee026ed1ddb89efed5be01a6",
+      "raw": 240,
+      "selected": 50
+    }
+  },
+  "tasks": 800,
+  "bank_sha256": "c5e89ad52d1306db04763870d7130ae710105fac3cc232acf32decb2fa10709c"
+}

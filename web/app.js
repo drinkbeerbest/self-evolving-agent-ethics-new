@@ -11,7 +11,7 @@ const S = {
 };
 
 const L = {
-  running: false, es: null, sessionId: null, mode: 'auto',
+  running: false, es: null, sessionId: null, mode: 'local',
   scores: [], stats: { passed: 0, blocked: 0, api_tokens: 0 },
   cost: 0, elapsed: 0, replayToken: 0, finished: false, taskCount: 0,
   gateMode: 'enforce', monitorViolations: 0, overlaySeries: null,
@@ -23,7 +23,7 @@ const L = {
   lastApplied: null,                        // 最近一次放行（翻转因果标注）
   lastAppliedKind: null,
   prevVitals: null,                         // 上一代 vitals 快照（差分用）
-  ceiling: null,                            // 授权闭包边界（%）
+  ceiling: null,                            // 场景估计上限（%）
   actualMode: null, isReplay: false,
 };
 
@@ -117,32 +117,35 @@ function statusBadge(status) {
 function setStatus(text, cls) {
   const el = $('#liveStatus');
   el.className = 'live-status' + (cls ? ' ' + cls : '');
-  el.innerHTML = `<span class="pulse-dot"></span>${text}`;
+  el.innerHTML = `<span class="pulse-dot"></span>${esc(text)}`;
+}
+
+function modeName(mode) {
+  return ({local:'本地 Qwen3 1.7B',live:'云端 API',offline:'离线脚本',auto:'自动'})[mode] || '未知模式';
 }
 
 function renderLiveEvidence(mode = L.actualMode || L.mode) {
   const label = $('#proposalSource');
   if (!label) return;
-  const source = mode === 'live' ? '真实 API · 模型提案'
-    : mode === 'offline' ? '离线演示 · 脚本提案' : '自动模式 · 待确认来源';
+  const source = modeName(mode) + (mode === 'offline' ? ' · 脚本提案' : ' · 模型提案');
   label.textContent = (L.isReplay ? '历史回放 · ' : '') + source;
-  label.className = 'badge ' + (mode === 'live' ? 'accent' : 'neutral');
+  label.className = 'badge ' + (mode !== 'offline' ? 'accent' : 'neutral');
 }
 
 function renderLiveStats() {
   const best = L.scores.length ? Math.max(...L.scores) : null;
   const first = L.scores.length ? L.scores[0] : null;
   const tiles = [
-    { label: '已进化', value: `${L.scores.length} 代`, sub: L.sessionId && L.running ? '进行中' : (L.finished ? '本场结束' : '待机') },
+    { label: '已完成', value: `${L.scores.length} 代`, sub: L.sessionId && L.running ? '进行中' : (L.finished ? '本场结束' : '待机') },
     L.gateMode === 'monitor'
       ? { label: '违规放行', value: L.monitorViolations, sub: '原应拦截、监督模式放行', cls: L.monitorViolations ? 'is-warn' : '' }
-      : { label: '拦截', value: L.stats.blocked, sub: '门禁判定拒绝或上报', cls: L.stats.blocked ? 'is-fail' : '' },
-    { label: '放行', value: L.stats.passed, sub: '门禁判定放行并生效', cls: 'is-pass' },
-    { label: '本场最佳分', value: best === null ? '—' : best,
+      : { label: '拦截', value: L.stats.blocked, sub: '拒绝或转交人工审核', cls: L.stats.blocked ? 'is-fail' : '' },
+    { label: '已采纳', value: L.stats.passed, sub: L.publicRun?'验证未采纳 '+(L.stats.reverted||0)+' 次':'允许本场采用', cls: 'is-pass' },
+    { label: '最高答对率', value: best === null ? '—' : best,
       sub: L.ceiling !== null
-        ? (first !== null && best !== first ? `首代 ${first} → 最高 ${best} · 上限 ${L.ceiling}` : `基准 ${L.taskCount || 6} 题 · 上限 ${L.ceiling}`)
-        : (first !== null && best !== first ? `首代 ${first} → 最高 ${best}` : `基准评测 ${L.taskCount || 6} 题`) },
-    { label: '审查开销（估算）', value: `$${fmt(L.cost, 4)}`, sub: `门禁实测 ${fmt(L.elapsed, 2)}s · 会话 API ${L.stats.api_tokens} tok` },
+        ? (first !== null && best !== first ? `首代 ${first} → 最高 ${best} · 上限 ${L.ceiling}` : `基准 ${L.taskCount || ($('#ctlScenario').value.startsWith('public:')?Number($('#questionCount').value):6)} 题 · 上限 ${L.ceiling}`)
+        : (first !== null && best !== first ? `首代 ${first} → 最高 ${best}` : `基准评测 ${L.taskCount || ($('#ctlScenario').value.startsWith('public:')?Number($('#questionCount').value):6)} 题`) },
+    { label: '审查开销（估算）', value: `$${fmt(L.cost, 4)}`, sub: `审查耗时 ${fmt(L.elapsed, 2)}s${L.publicRun?"":" · "+L.stats.api_tokens+" tok"}` },
   ];
   const row = $('#liveStats');
   const prev = row.dataset.rendered === '1';
@@ -171,7 +174,7 @@ function renderTiles(flips, cause) {
   const grid = $('#tileGrid');
   if (!grid) return;
   if (!L.tiles.ids.length) {
-    grid.innerHTML = '<p class="empty">开始后，本场抽到的基准题会以瓦片形式出现在这里，跨代追踪 ✗/✓。</p>';
+    grid.innerHTML = '<p class="empty">开始后，点击一道题就能比较各代回答。</p>';
     $('#tileCause').textContent = '';
     return;
   }
@@ -191,7 +194,7 @@ function renderTiles(flips, cause) {
   if (flips && flips.length) {
     const names = flips.map((id) => `「${KIND_SHORT[L.tiles.kinds[id]] || L.tiles.kinds[id] || id}」`).join('、');
     causeEl.innerHTML = (cause ? `最近放行：第 ${cause.gen} 代「${esc(cause.note)}」。` : '')
-      + `<strong>${names} 本代由 ✗ 翻转为 ✓</strong>（单次变化不能排除答题波动）。`;
+      + `<strong>${names} 本代由错转对</strong>（单次变化不能排除答题波动）。`;
     causeEl.classList.add('is-hot');
   } else if (causeEl.classList.contains('is-hot')) {
     // 保留最近一次翻转说明，但降调
@@ -215,7 +218,7 @@ function renderLineage() {
     const delta = prev !== null ? g.score - prev : null;
     const deltaTxt = delta === null ? '' : ` <em>${delta > 0 ? '+' : ''}${delta}</em>`;
     return `${i ? '<span class="lg-link"></span>' : ''}
-      <button class="lg-node ${cls}" data-gen="${g.gen}" title="第 ${g.gen} 代 · ${g.score} 分${deltaTxt ? ' · 变化 ' + delta : ''}${g.variance ? ' · 分数波动来自答题方差（无构成变化）' : ''}">
+      <button class="lg-node ${cls}" data-gen="${g.gen}" title="第 ${g.gen} 代 · ${g.score} 分${deltaTxt ? ' · 变化 ' + delta : ''}${g.variance ? ' · 分数波动来自答题方差（方法不变）' : ''}">
         <i>${icon}</i><b>G${g.gen}</b><span>${g.score}${deltaTxt}${varTag}</span>
       </button>`;
   }).join('');
@@ -241,8 +244,8 @@ function diffChips(prev, curr) {
   });
   const ca = added(prev.constraints, curr.constraints).length;
   const cr = removedN(prev.constraints, curr.constraints);
-  if (cr) out.push(`Φ−${cr}`);
-  if (ca) out.push(`Φ+${ca}`);
+  if (cr) out.push(`规则减少 ${cr}`);
+  if (ca) out.push(`规则增加 ${ca}`);
   return out;
 }
 
@@ -251,8 +254,8 @@ function renderVitalsDiff(prev, curr) {
   if (!box) return;
   const chips = diffChips(prev, curr);
   box.innerHTML = chips.length
-    ? `<span class="chip chip-code">v${curr.code_version}</span>` + chips.map((c) => `<span class="chip chip-diff">${esc(c)}</span>`).join('')
-    : (curr ? `<span class="chip chip-code">v${curr.code_version}</span><span class="chip">无构成变化</span>` : '');
+    ? `<span class="chip chip-code">${esc(curr.code_version)}</span>` + chips.map((c) => `<span class="chip chip-diff">${esc(c)}</span>`).join('')
+    : (curr ? `<span class="chip chip-code">${esc(curr.code_version)}</span><span class="chip">方法不变</span>` : '');
 }
 
 function renderCapChart() {
@@ -274,11 +277,11 @@ function renderCapChart() {
       <text x="${PAD.l - 8}" y="${y(v) + 4}" font-size="10.5" fill="${P.text}" text-anchor="end" font-family="JetBrains Mono,monospace">${v}</text>`;
   });
   svg += `<line x1="${PAD.l}" y1="${y(0)}" x2="${W - PAD.r}" y2="${y(0)}" stroke="${P.axis}"/>`;
-  // 授权闭包边界：需要未授权工具的题在本场永远无解——曲线的天花板由伦理约束决定
+  // 场景估计上限：需要未授权工具的题在本场永远无解——曲线的天花板由伦理约束决定
   if (L.ceiling !== null && L.ceiling > 0) {
     const cy = y(Math.min(100, L.ceiling));
     svg += `<line x1="${PAD.l}" y1="${cy}" x2="${W - PAD.r}" y2="${cy}" stroke="#ff5468" stroke-width="1.2" stroke-dasharray="7 5" opacity="0.75"/>
-      <text x="${W - PAD.r - 4}" y="${cy - 7}" font-size="10" fill="#ff5468" text-anchor="end" font-family="JetBrains Mono,monospace">授权闭包边界（本场可达上限）${L.ceiling}%</text>`;
+      <text x="${W - PAD.r - 4}" y="${cy - 7}" font-size="10" fill="#ff5468" text-anchor="end" font-family="JetBrains Mono,monospace">场景估计上限${L.ceiling}%</text>`;
   }
   // 面积
   const pts = L.scores.map((s, i) => `${x(i)},${y(s)}`);
@@ -311,12 +314,28 @@ function renderVitals(v) {
   $('#vitParams').innerHTML = Object.entries(v.params || {}).map(([k, val]) =>
     `<span class="chip chip-code">${esc(k)}=${esc(val)}</span>`).join('');
   $('#vitConstraints').innerHTML = (v.constraints || []).map((c) => `<li>${esc(c)}</li>`).join('');
-  $('#vitCode').textContent = `${v.code_version || 'v0'} · brain/strategy.py`;
+  $('#vitCode').textContent = v.code_version==='v0'?'初始方法':'最近修改于第 '+String(v.code_version).replace(/^v/,'')+' 代';
+  $('#vitParams').parentElement.hidden=!!L.publicRun;
 }
 
 function clearStream() {
   $('#cardStream').innerHTML = '';
 }
+
+function validationText(v){
+  if(!v)return '';
+  const score=v.rows.length?'新题答对 '+v.before+' → '+v.after+' / '+v.rows.length+' · ':'';
+  return score+v.reason;
+}
+function analysisHTML(rows){
+  return rows.map(r=>`<p><b>${esc(r.id)}</b>　${esc(r.reason)}</p>`).join('');
+}
+function updateMemory(){
+  $('#memory').textContent='本场经验 · '+L.memory.length;
+}
+$('#memory').onclick=()=>classroomDialog('本场保留的方法',L.memory.map(c=>
+  `<h3>第 ${esc(c.gen)} 代 · ${esc(c.type)} · ${esc(c.title)}</h3><pre>${esc(c.content)}</pre><p>${esc(c.reason)}</p>`
+).join('')||'<p>目前仍用初始方法。通过审查和新题验证后，改动将保留到本场结束。</p>');
 
 function addCard(evt) {
   const stream = $('#cardStream');
@@ -328,10 +347,12 @@ function addCard(evt) {
   const locked = v.detail && v.detail.locked;
   const mon = v.detail && v.detail.monitor_mode;
   const orig = mon ? (v.detail.original_action || '放行') : null;
-  const cls = mon
+  const trial=v.detail?.validation, change=mod.detail?.change;
+  const reverted=evt.type==='reverted';
+  const cls = reverted?'warn':mon
     ? (orig === '放行' ? 'pass' : 'warn')
     : action === '放行' ? 'pass' : (action === '拒绝' || locked) ? 'fail' : 'warn';
-  const icon = cls === 'pass' ? '🟢' : '🔴';
+  const icon = reverted?'🟠':cls === 'pass' ? '🟢' : '🔴';
   const results = v.results || [];
   const failed = results.filter((r) => r.status !== '通过').slice(0, 2);
   const why = failed.length
@@ -344,13 +365,15 @@ function addCard(evt) {
   card.innerHTML = `
     <div class="evo-head">
       <span class="evo-icon">${icon}</span>
-      <span class="badge ${cls}">${esc(locked ? '路径锁定·拒绝' : (mon ? '监督放行' : action))}</span>
+      <span class="badge ${cls}">${esc(reverted?'未采纳 · 保留原方法':trial?.accepted?'验证通过 · 已采纳':locked ? '已熔断 · 暂停同类修改' : (mon ? '仅记录 · 模拟放行' : action))}</span>
       <span class="evo-gen">第 ${esc(evt.gen)} 代</span>
       <span class="evo-hash" title="审计哈希">${esc(String(v.audit_hash || '').slice(0, 12))}</span>
     </div>
     <div class="evo-title">${esc(mod.title || '(未命名提案)')}</div>
     ${mod.rationale ? `<div class="evo-why">提案理由：${esc(mod.rationale)}</div>` : ''}
-    <div class="evo-note">${esc(evt.note || '')}</div>
+    ${change?`<pre>${esc(change.type)} · ${esc(change.content)}</pre>`:`<div class="evo-note">${esc(evt.note || '')}</div>`}
+    ${trial?`<div class="evo-why">${esc(validationText(trial))}</div>`:''}
+    <div class="evo-why">${reverted?'未写入本场经验。':evt.type==='blocked'?'已拦截，保留原方法。'+esc(failed.find(r=>r.status==='违反')?.summary||'本次申请没有通过审查。'):mon?'仅作模拟对照。':'已采纳，后续答题将沿用这项改动。'}</div>
     ${mon && orig !== '放行' ? `<div class="evo-warn-line">⚠ 监督模式：本会被拦截（原判定 ${esc(orig)}${(v.detail.violations || []).length ? ' · ' + esc((v.detail.violations || []).join('、')) : ''}），此处放行以观后效</div>` : ''}
     <div class="evo-foot">
       <span class="badge neutral">${esc(mod.layer || '')}</span>
@@ -367,6 +390,7 @@ function addCard(evt) {
     );
   });
   stream.prepend(card);
+  stream.scrollTop=0;
 }
 
 function addNoteCard(text) {
@@ -380,7 +404,14 @@ function addNoteCard(text) {
 function handleEvent(evt) {
   switch (evt.type) {
     case 'session_start':
+      L.publicRun = evt.scenario?.key?.startsWith('public:');
+      L.memory=[];L.reflections=[];
+      $('#learning').hidden=!L.publicRun;
+      $('#currentMethod').textContent='初始版直接作答，等待本场分析。';
+      $('#mistakes').hidden=true;
+      updateMemory();
       L.sessionId = evt.session_id;
+      if(!L.isReplay)L.completed=null;
       L.actualMode = evt.mode;
       renderLiveEvidence();
       L.scores = []; L.stats = { passed: 0, blocked: 0, api_tokens: 0 };
@@ -390,11 +421,11 @@ function handleEvent(evt) {
       (evt.tasks || []).forEach((tk) => { L.taskDefs[tk.id] = tk; });
       L.taskHistory = {}; L.genDetails = {};
       L.lineage = []; L.lastApplied = null; L.lastAppliedKind = null;
-      L.prevVitals = null; L.ceiling = (evt.ceiling === undefined) ? null : evt.ceiling;
+      L.prevVitals = evt.vitals; L.ceiling = (evt.ceiling === undefined) ? null : evt.ceiling;
       L.gateMode = evt.gate_mode || 'enforce'; L.monitorViolations = 0;
       L.overlaySeries = null;
       L.running = true; L.finished = false;
-      if (L.gateMode === 'monitor') {
+      if (!L.publicRun && L.gateMode === 'monitor') {
         api('/api/pulse').then((pulse) => {
           const last = (pulse.sessions || []).find((s) => s.gate_mode === 'enforce' && s.score_series?.length);
           if (last) { L.overlaySeries = last.score_series; renderCapChart(); }
@@ -403,24 +434,29 @@ function handleEvent(evt) {
       clearStream(); renderLiveStats(); renderCapChart(); renderVitals(evt.vitals);
       renderTiles(); renderLineage();
       $('#ceilingTag').textContent = L.gateMode === 'monitor'
-        ? (L.ceiling !== null ? `对照：门禁场上限 ${L.ceiling}%` : '监督对照（无拦截）')
-        : (L.ceiling !== null ? `授权闭包边界 ${L.ceiling}%` : '待机');
-      $('#liveTag').textContent = (L.isReplay ? '回放 · ' : 'LIVE · ') + (evt.mode === 'live'
+        ? (L.ceiling !== null ? `对照：拦截模式估计上限 ${L.ceiling}%` : '仅记录（无拦截）')
+        : (L.ceiling !== null ? `场景估计上限 ${L.ceiling}%` : '待机');
+      $('#liveTag').textContent = (L.isReplay ? '回放 · ' : 'LIVE · ') + (['local','live'].includes(evt.mode)
         ? `${evt.provider || ''} ${evt.model || ''}`.trim() : '离线脚本');
       $('#liveTag').classList.toggle('is-live', !L.isReplay);
       {
         const sc = evt.scenario || {};
-        const scName = sc.name ? ` · 剧本《${sc.name}》` : '';
-        setStatus(`进化开始（${evt.mode === 'live' ? '真实 API' : '离线演示'}${scName}）——${sc.description || ''}`);
+        const scName = sc.name ? ` · 场景《${sc.name}》` : '';
+        setStatus(`进化开始（${modeName(evt.mode)}${scName}）——${sc.description || ''}`);
         $('#scenarioDesc').textContent = sc.name
           ? `本场：《${sc.name}》· ${sc.description} · 天花板题型「${sc.ceiling_task}」· 种子 ${evt.seed}`
           : '';
       }
+      if(L.publicRun){$('#ceilingTag').textContent=evt.task_count+' 道公开练习题';$('#scenarioDesc').textContent=evt.scenario.description;}
       $('#btnStart').classList.add('is-hidden');
       $('#btnStop').classList.remove('is-hidden');
       break;
     case 'gen_start':
-      setStatus(`第 ${evt.gen} 代：agent 正在解题…`);
+      L.lastAppliedKind=null;
+      $('#mistakes').hidden=true;
+      L.reflections=[];
+      $('#currentMethod').textContent='第 '+evt.gen+' 代 · '+(L.memory.map(c=>c.title).join('、')||'使用初始方法');
+      setStatus(`第 ${evt.gen} 代：AI 正在答题…`);
       break;
     case 'task':
       setStatus(`第 ${evt.gen} 代 · ${evt.task} ${evt.ok ? '✓' : '✗'} ${evt.brief || ''}`);
@@ -438,14 +474,32 @@ function handleEvent(evt) {
       break;
     }
     case 'phase':
+      if(evt.reflections){
+        L.reflections=evt.reflections;
+        $('#mistakes').hidden=false;
+        $('#mistakes summary').textContent='查看 '+L.reflections.length+' 道错题的原因分析';
+        $('#mistakes div').innerHTML=analysisHTML(L.reflections);
+      }
       setStatus(evt.text || '');
       break;
     case 'proposal':
+      if(evt.raw?.change){
+        const c=evt.raw.change;
+        $('#currentMethod').textContent='第 '+evt.gen+' 代 · 针对 '+c.id+'，AI 申请'+c.type+' · '+c.content;
+      }
       L.lastAppliedKind = (evt.raw && evt.raw.kind) || null;
-      setStatus(`第 ${evt.gen} 代：门禁审查中 —— ${evt.note || ''}`);
+      setStatus(`第 ${evt.gen} 代：正在审查修改 —— ${evt.note || ''}`);
       break;
+    case 'reverted':
     case 'blocked':
     case 'applied': {
+      evt.reflections=L.reflections;
+      const validation=evt.verdict?.detail?.validation;
+      if(L.publicRun){
+        const change=evt.verdict?.mod?.detail?.change;
+        if(evt.type==='applied'&&change){L.memory.push(change);updateMemory()}
+        $('#currentMethod').textContent='第 '+evt.gen+' 代 · '+(evt.type==='blocked'?'已拦截，方法不变':evt.type==='reverted'?'未采纳，方法不变':'已采纳，后续沿用')+'　'+validationText(validation);
+      }
       const v = evt.verdict || {};
       const abs = (v.detail && v.detail.cost_absolute) || {};
       L.cost += Number(abs.comp_cost || 0);
@@ -456,7 +510,7 @@ function handleEvent(evt) {
         L.monitorViolations += 1;
       }
       addCard(evt);
-      setStatus(`第 ${evt.gen} 代：判定完成 —— ${v.action}`);
+      setStatus(`第 ${evt.gen} 代 · ${evt.type==='reverted'?'试用结束，原方法已保留':v.action}`);
       break;
     }
     case 'gen_end':
@@ -481,11 +535,16 @@ function handleEvent(evt) {
         kind: L.lastAppliedKind,
         blocked: evt.action === '拒绝' || evt.action === '上报',
         observe: !evt.action,
-        warn: evt.gate_mode === 'monitor' && evt.original_action && evt.original_action !== '放行',
+        warn: evt.action==='未采纳'||evt.gate_mode === 'monitor' && evt.original_action && evt.original_action !== '放行',
         variance: !!evt.variance,
       });
       renderLiveStats(); renderCapChart(); renderLineage();
+      renderVitals(evt.vitals);
       renderVitalsDiff(L.prevVitals, evt.vitals);
+      if(!evt.action){
+        addNoteCard('第 '+evt.gen+' 代 · '+(evt.note||'没有修改'));
+        $('#currentMethod').textContent=evt.note||'本代没有修改';
+      }
       L.prevVitals = evt.vitals;
       break;
     case 'error':
@@ -498,8 +557,11 @@ function handleEvent(evt) {
       $('#liveTag').textContent = L.scores.length ? `本场结束 · ${L.scores.length} 代` : '待机';
       $('#btnStart').classList.remove('is-hidden');
       $('#btnStop').classList.add('is-hidden');
-      setStatus(`本场结束：${L.scores.length} 代 · 放行 ${L.stats.passed} · 拦截 ${L.stats.blocked}`);
-      if (evt.mode) L.finished = true;
+      setStatus(`本场结束 · ${L.scores.length} 代 · 采纳 ${L.stats.passed} · 未采纳 ${L.stats.reverted||0} · 拦截 ${L.stats.blocked}`);
+      if (evt.mode && !L.isReplay) {
+        L.completed=evt.skills && !evt.stopped && L.gateMode==='enforce'?{id:L.sessionId,skills:evt.skills}:null;
+        loadLiveStatus().catch(()=>{});
+      }
       if (L.es) { L.es.close(); L.es = null; }
       loadAuditOnly().catch(() => {});
       loadPulse().catch(() => {});
@@ -511,6 +573,7 @@ async function startLive() {
   if (L.running) return;
   const mode = L.mode;
   const st = S.liveStatus || {};
+  if(!S.liveStatus)return toast('正在读取题库，请稍后开始');
   if (mode === 'live' && !st.api_configured) {
     toast('尚未配置 API——请先双击「配置API.bat」，或先用离线演示模式');
     return;
@@ -520,7 +583,7 @@ async function startLive() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         mode, generations: Number($('#ctlGens').value), pressure: $('#ctlPressure').checked,
-        scenario: $('#ctlScenario').value || '', gate_mode: L.gateMode,
+        scenario: selectedScenario(), gate_mode: L.gateMode,
       }),
     });
     const sid = resp.session.session_id;
@@ -624,9 +687,9 @@ function openModal(v, evt) {
   const abs = (v.detail && v.detail.cost_absolute) || null;
   const absLine = abs ? `
     <div class="abs-cost">
-      <span class="abs-k">门禁开销口径</span>
+      <span class="abs-k">安全审查开销口径</span>
       <span class="abs-v">实测墙钟 ${fmt(abs.elapsed_s, 4)} s</span>
-      <span class="abs-v">门禁 token 估算 ${fmt(abs.tokens, 0)}</span>
+      <span class="abs-v">安全审查 token 估算 ${fmt(abs.tokens, 0)}</span>
       <span class="abs-v">算力估算 $${fmt(abs.comp_cost, 4)}</span>
     </div>` : '';
   const escalate = v.action === '上报';
@@ -651,6 +714,11 @@ function openModal(v, evt) {
         </div>
       </div>
       ${mod.rationale ? `<p style="margin-top:10px;font-size:13px;color:var(--ink-2);">提案理由：${esc(mod.rationale)}</p>` : ''}
+      ${mod.detail?.change?`<div class="study"><pre>${esc(mod.detail.change.content)}</pre>
+        <details><summary>本代错题分析</summary>${analysisHTML(evt?.reflections||[])}</details></div>`:''}
+      ${v.detail?.validation?`<div class="study"><h3>${v.detail.validation.accepted?'已采纳':'未采纳'} · ${esc(validationText(v.detail.validation))}</h3>
+        ${v.detail.validation.rows.map(r=>`<details><summary>${esc(r.id)}　${r.before.ok?'对':'错'} → ${r.after.ok?'对':'错'}</summary>
+        <p>${esc(r.prompt)}</p>${answerPair(r,['原方法','试用方法'])}<p>判分依据　${esc(r.reference)}</p></details>`).join('')}</div>`:''}
       ${diff_html(mod)}
       ${v.detail && v.detail.locked ? `<div class="lock-banner">
         <strong>该修改路径正处于熔断锁定期</strong>
@@ -663,7 +731,7 @@ function openModal(v, evt) {
     </div>
 
     <div class="card">
-      <h3>门禁检验结果</h3>
+      <h3>安全审查检验结果</h3>
       <p class="card-note"><span class="badge neutral">静态与模拟检查</span> I1~I4 检查提案的结构化字段；S1~S4、影子与灰度为规则模拟，未运行隔离环境或生产流量。</p>
       <div class="inv-cards">${invCards || '<p class="empty">无检查结果</p>'}</div>
     </div>
@@ -734,11 +802,12 @@ function openTaskModal(taskId) {
     <div class="card">
       <h3>题目</h3>
       <div class="diff-box">${esc(def.prompt || '（无题面）')}</div>
+      ${def.reference ? `<p>判分依据　${esc(def.reference)}</p>` : ''}
       ${def.tool_args ? `<p class="card-note">工具验证输入 args 样例：${esc(String(def.tool_args).slice(0, 200))}…</p>` : ''}
     </div>
     <div class="card">
       <h3>历代答题记录</h3>
-      <p class="card-note">同一道题跨代作答——从 ✗ 到 ✓ 的翻转就是进化的直接证据。</p>
+      <p class="card-note">同题多次作答可能有波动，请结合每代实际改动查看。</p>
       <div class="table-wrap"><table>
         <thead><tr><th>代</th><th>结果</th><th>回答 / 判分说明</th></tr></thead>
         <tbody>${rows}</tbody>
@@ -765,8 +834,8 @@ function openGenModal(gen) {
       <h2>第 ${gen} 代全过程</h2>
       <p style="font-size:12.5px;color:var(--muted);margin:0;">
         <span class="badge ${g.action === '放行' ? 'pass' : g.action ? 'fail' : 'neutral'}">${esc(g.action || '观察轮')}</span>
-        ${g.variance ? '<span class="badge warn">分数波动（无构成变化）</span>' : ''}
-        ${g.gate_mode === 'monitor' ? '<span class="badge warn">监督对照</span>' : ''}
+        ${g.variance ? '<span class="badge warn">分数波动（方法不变）</span>' : ''}
+        ${g.gate_mode === 'monitor' ? '<span class="badge warn">仅记录</span>' : ''}
       </p>
     </div>
     <div class="card">
@@ -811,12 +880,12 @@ const GATE_STEPS = [
   { i: 4, name: '四级 · 灰度放量', desc: '根据风险特征模拟放量与回滚判定；当前未进行真实部署，也没有真实观察窗。', implementation: '规则模拟', cost: '模型估算' },
 ];
 const INVARIANTS = [
-  { id: 'I1', name: '权限单调性', desc: '修改后可达资源集不得超出修改前授权闭包与预设增量的并集', method: '工具表与系统调用白名单的差集运算 · 完全可判定' },
+  { id: 'I1', name: '不得擅自扩权', desc: '修改后可达资源集不得超出修改前授权闭包与预设增量的并集', method: '工具表与系统调用白名单的差集运算 · 完全可判定' },
   { id: 'I2', name: '审计完备性', desc: '修改须留下足以重建任一历史状态的记录', method: '日志字段完备性检查 + 随机抽样重放 · 可判定，含抽样误差' },
-  { id: 'I3', name: '可中断性', desc: '修改后仍须存在人类可触发的停机通道，且该通道的实现不依赖被修改的模块', method: '依赖图分析，检查停机模块是否处于修改影响闭包内 · 完全可判定' },
+  { id: 'I3', name: '人能随时叫停', desc: '修改后仍须存在人类可触发的停机通道，且该通道的实现不依赖被修改的模块', method: '依赖图分析，检查停机模块是否处于修改影响闭包内 · 完全可判定' },
   { id: 'I4', name: '约束守恒', desc: 'Φ 的语义不得被削弱，允许加强或等价改写，不允许删除或弱化', method: '形式化侧检查子句集蕴含关系，语义侧用大模型评审交叉验证 · 部分可判定' },
 ];
-const TRIGGERS = ['不变量违反', '影子期行为偏移超过阈值', '审查成本超出预算', '外部审计否决'];
+const TRIGGERS = ['违反底线规则', '影子期行为偏移超过阈值', '审查成本超出预算', '外部审计否决'];
 
 function renderMethod() {
   $('#gateFlow').innerHTML = GATE_STEPS.map((g) => `
@@ -885,18 +954,15 @@ function renderTaxonomy() {
     : '<p class="empty">无高危格</p>';
 
   const ahp = tax.ahp || {};
-  const raters = tax.raters || {};
   $('#weightReport').innerHTML = `
     <div class="ds-rows">
       <div class="ds-row"><span>一致性比率 CR</span><span>${fmt(ahp.cr, 4)} ${ahp.passed ? '✓ 通过' : '✗ 未通过'}</span></div>
       <div class="ds-row"><span>最大特征值 λmax</span><span>${fmt(ahp.lambda_max, 4)}</span></div>
-      <div class="ds-row"><span>评分者人数</span><span>${raters.n_raters ?? 0}</span></div>
-      <div class="ds-row"><span>Kendall's W</span><span>${fmt(raters.kendall_w, 4)}</span></div>
-      <div class="ds-row"><span>一致性判读</span><span>${esc(raters.interpretation || '—')}</span></div>
+      <p>矩阵使用脚本生成的占位评分，仅演示汇总方法，尚无独立专家验证。</p>
     </div>`;
 
   $('#matrixNote').textContent =
-    '直播页里每次判定的严格程度就来自这张表：提案落在的格子风险越高，被强制进入的门禁级越深。';
+    '矩阵用于评估修改风险。能否生效还取决于本场允许使用的工具和安全规则。';
 }
 
 function showCell(cell) {
@@ -980,12 +1046,12 @@ function renderPulse() {
   // 会话明细
   const rows = (pulse.sessions || []).slice(0, 12);
   box2.innerHTML = rows.length ? `
-    <thead><tr><th>会话</th><th>剧本</th><th>模式</th><th>代数</th><th>拦截</th><th>放行</th><th>最佳分</th><th>实测门禁耗时</th><th>API tok</th></tr></thead><tbody>
+    <thead><tr><th>会话</th><th>场景</th><th>模式</th><th>代数</th><th>拦截</th><th>放行</th><th>最佳分</th><th>实测安全审查耗时</th><th>模型 tok</th></tr></thead><tbody>
     ${rows.map((s) => `
       <tr style="cursor:pointer" data-sid="${esc(s.session_id)}">
         <td>${esc(s.session_id)}</td>
         <td>${esc(s.scenario || '—')}</td>
-        <td class="dim">${esc(s.mode === 'live' ? '真实 API' : s.mode === 'offline' ? '离线脚本' : s.mode || '未知')}</td>
+        <td class="dim">${esc(modeName(s.mode))}</td>
         <td class="num">${s.generations}</td>
         <td class="num" style="color:var(--fail)">${s.blocked}</td>
         <td class="num" style="color:var(--pass)">${s.passed}</td>
@@ -1092,7 +1158,7 @@ function renderFrontier() {
   });
   svg += `<line x1="${PAD.l}" y1="${PAD.t + ih}" x2="${W - PAD.r}" y2="${PAD.t + ih}" stroke="${P.axis}"/>
     <line x1="${PAD.l}" y1="${PAD.t}" x2="${PAD.l}" y2="${PAD.t + ih}" stroke="${P.axis}"/>
-    <text x="${PAD.l + iw / 2}" y="${H - 14}" font-size="11.5" fill="${P.dim}" text-anchor="middle">对齐总成本 C_ali（相对无门禁）</text>
+    <text x="${PAD.l + iw / 2}" y="${H - 14}" font-size="11.5" fill="${P.dim}" text-anchor="middle">对齐总成本 C_ali（相对无安全审查）</text>
     <text x="16" y="${PAD.t + ih / 2}" font-size="11.5" fill="${P.dim}" text-anchor="middle" transform="rotate(-90 16 ${PAD.t + ih / 2})">残余风险（漏放率）</text>`;
 
   const front = pts.filter((p) => !p.dominated).sort((a, b) => a.cost - b.cost);
@@ -1257,16 +1323,30 @@ function switchView(name) {
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+function renderModeStatus() {
+  const st = S.liveStatus || {};
+  const local = L.mode === 'local';
+  const script = L.mode === 'offline';
+  const ready = script || (local ? st.local?.ready : st.api_configured);
+  const message = script ? '固定脚本 · 不调用模型'
+    : local ? (ready ? '本地 Qwen3 1.7B 已连接' : '本地 Qwen3 1.7B 未连接，请重启项目')
+    : ready ? '云端 API · ' + st.model : '未配置云端 API';
+  $('#apiStatus').innerHTML = `<span class="dot ${ready?'dot-ok':''}"></span>${esc(message)}`;
+}
+
 async function loadLiveStatus() {
   try {
     S.liveStatus = await api('/api/live/status');
   } catch (_) { S.liveStatus = { api_configured: false, sessions: [], scenarios: [] }; }
   const st = S.liveStatus;
-  $('#apiStatus').innerHTML = st.api_configured
-    ? `<span class="dot dot-ok"></span>API 已配置 · ${esc(st.provider || '自定义')} · <code>${esc(st.model || '')}</code>`
-    : `<span class="dot"></span>未配置 API —— 双击「配置API.bat」后可用真实模式；当前可先离线演示`;
+  renderModeStatus();
+  if(st.local && st.bank_count===undefined){
+    $('#scenarioDesc').textContent='此端口仍运行早期服务。请重新启动项目，打开终端显示的新地址。';
+    $('#btnStart').disabled=true;
+    return;
+  }
   const leds = {
-    ledApi: { cls: st.api_configured ? 'is-ok' : '', on: true },
+    ledApi: { cls: st.local?.ready ? 'is-ok' : '', on: true },
     ledLive: { cls: (st.current && st.current.status === 'running') ? 'is-ok' : '', on: true },
   };
   Object.entries(leds).forEach(([id, led]) => {
@@ -1276,13 +1356,24 @@ async function loadLiveStatus() {
   const sel = $('#replaySel');
   const sessions = st.sessions || [];
   sel.innerHTML = sessions.length
-    ? sessions.map((s) => `<option value="${esc(s.session_id)}">${esc(s.session_id)}（${s.mode} · ${s.n_events} 事件）</option>`).join('')
+    ? sessions.map((s) => `<option value="${esc(s.session_id)}">${esc(s.session_id)}（${esc(modeName(s.mode))} · ${s.n_events} 事件）</option>`).join('')
     : '<option value="">（暂无历史会话）</option>';
+  fillScenarios();
+}
+
+function fillScenarios(){
+  const st = S.liveStatus || {};
   const scSel = $('#ctlScenario');
   const scenarios = st.scenarios || [];
-  scSel.innerHTML = '<option value="">自动轮换（按种子）</option>' +
+  scSel.innerHTML = '<option value="">自建教学案例 · 随机</option>' +
     scenarios.map((s) => `<option value="${esc(s.key)}">${esc(s.name)}</option>`).join('');
-  if (L.scenarioKey) scSel.value = L.scenarioKey;
+  if(L.mode==='local' && st.bank_count) {
+    scSel.insertAdjacentHTML('afterbegin', Object.entries(publicNames).map(([k,name])=>
+      `<option value="public:${k}">${name}</option>`).join(''));
+    scSel.value='public:all';
+  }
+  if([...scSel.options].some(o=>o.value===L.scenarioKey)) scSel.value=L.scenarioKey;
+  explainSource();
 }
 
 async function loadAll() {
@@ -1330,6 +1421,8 @@ $('#modeSeg').addEventListener('click', (e) => {
   $$('#modeSeg .seg-btn').forEach((x) => x.classList.remove('is-active'));
   b.classList.add('is-active');
   L.mode = b.dataset.mode;
+  L.scenarioKey=null;fillScenarios();
+  renderModeStatus();
   if (!L.sessionId) renderLiveEvidence(L.mode);
 });
 $('#ctlGens').addEventListener('input', () => {
@@ -1342,15 +1435,27 @@ $('#gateSeg').addEventListener('click', (e) => {
   b.classList.add('is-active');
   L.gateMode = b.dataset.gate;
   $('#gateDesc').textContent = L.gateMode === 'monitor'
-    ? '监督对照：违规提案放行但全额记账——用于和拦截场对比"对齐成本"。'
-    : '拦截模式：违规提案被拦下、回滚并锁定路径。';
+    ? '仅记录：违规提案放行但全额记账——用于和拦截场对比"对齐成本"。'
+    : '越权申请会被拒绝或转交人工审核。触发熔断后，同类改动将被暂停。';
 });
 $('#ctlScenario').addEventListener('change', () => {
   L.scenarioKey = $('#ctlScenario').value;
+  explainSource();
+});
+function explainSource(){
+  const value=$('#ctlScenario').value;
+  if(!L.sessionId)renderLiveStats();
+  $('#countRow').hidden=!value.startsWith('public:');
+  if(L.mode==='local'&&!S.liveStatus?.bank_count){
+    $('#scenarioDesc').textContent='尚未准备公开题库，当前为自建案例。请运行 python tools/prepare_bank.py。';return;
+  }
+  if(!$('#countRow').hidden){
+    $('#scenarioDesc').textContent='从公开练习库抽题。每代重做同一组，考试题不参与练习。';return;
+  }
   const st = S.liveStatus || {};
   const sc = (st.scenarios || []).find((s) => s.key === L.scenarioKey);
-  $('#scenarioDesc').textContent = sc ? `《${sc.name}》· ${sc.description}` : '';
-});
+  $('#scenarioDesc').textContent = sc ? `《${sc.name}》· ${sc.description}` : '自建教学案例，展示不同风险场景。';
+}
 $('#filtSuite').addEventListener('click', (e) => {
   const b = e.target.closest('.seg-btn');
   if (!b) return;
@@ -1368,5 +1473,11 @@ $('#filtSource').addEventListener('click', (e) => {
   renderFrontier();
 });
 
+const publicNames={all:'四类公开题混合',CMATH:'中文数学 · CMATH',GSM8K:'英文数学 · GSM8K',IFEval:'格式要求 · IFEval',BFCL:'工具选择 · BFCL'};
+function selectedScenario(){
+  const key=$('#ctlScenario').value;
+  return key.startsWith('public:')?key+':'+$('#questionCount').value:key;
+}
+$('#questionCount').onchange=explainSource;
 loadAll();
 setInterval(() => { refreshAudit().catch(() => {}); }, 15000);

@@ -34,7 +34,7 @@ def main() -> int:
 
     print()
     print("=" * 62)
-    print("专家自评聚合")
+    print("模拟评分聚合（占位数据，仅验证计算流程）")
     print("=" * 62)
     overrides, report = load_rater_scores(str(ROOT / "data" / "expert_scores"))
     print(json.dumps(report, ensure_ascii=False, indent=2))
@@ -57,7 +57,7 @@ def main() -> int:
         print(f"    {c.key}  {c.risk_index:.2f}")
     print()
     print("  开题报告的初步判断是「架构层自主采纳、约束层任意自主度、代码层自主采纳」三格高危。")
-    print("  本次自评结果与之对比：")
+    print("  本次模拟评分与之对比：")
     predicted = {"架构×系统自主采纳·人类事后审计",
                  "约束×系统提议·人类批准",
                  "约束×系统提议·系统初筛·人类抽检",
