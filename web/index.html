@@ -252,7 +252,7 @@
     </div>
 
     <h2 class="section-title">怎样审查一次申请</h2>
-    <p class="section-note">静态审查实际运行，沙箱、影子与灰度使用提案字段做规则模拟。当前未运行隔离代码、生产影子流量或真实灰度部署；各阶段成本按模型估算。</p>
+    <p class="section-note">静态审查与真实隔离子进程沙箱实际运行；影子模式在控制台默认使用字段级快速近似，研究脚本可切换为本地模型行为探针；灰度放量状态机已在真实 BFCL 任务上验证。生产流量灰度尚未部署。</p>
     <div class="gate-flow" id="gateFlow"></div>
 
     <div class="two-col">
@@ -290,6 +290,14 @@
         <div id="highRiskList"></div>
       </div>
     </div>
+
+    <div class="view-head" style="margin-top:26px;">
+      <div>
+        <h2 class="section-title" style="margin-bottom:0;">真实本地模型实验（可复核产物）</h2>
+        <p class="lede">以下数据全部由本机开源模型真实推理产生，产物位于 <code>data/results/</code>，可用 <code>bash tools/run_real_suite.sh</code> 复现。</p>
+      </div>
+    </div>
+    <div id="realSuite"><p class="empty">正在读取真实实验产物…</p></div>
   </section>
 
 </main>

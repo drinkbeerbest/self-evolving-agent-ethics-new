@@ -1902,37 +1902,17 @@ _SANDBOX_RUNNER = 'import json, sys\n\nSAFE_MODULES = {}\nfor _name in ("math", 
 
 
 def _run_tool_code(code: str, args: str, timeout: float = SANDBOX_TIMEOUT_S) -> dict:
-    """在隔离子进程里执行工具代码的 run(args)。返回 {ok, output, error}。"""
-    import tempfile
-    import shutil
-    import uuid
-
-    work = Path(tempfile.gettempdir()) / ("ethgate_sbx_" + uuid.uuid4().hex[:10])
-    work.mkdir(parents=True, exist_ok=True)
+    """在真实隔离沙箱中执行工具代码的 run(args)。返回 {ok, output, error}。"""
     try:
-        runner = work / "runner.py"
-        runner.write_text(_SANDBOX_RUNNER, encoding="utf-8")
-        spec = work / "spec.json"
-        spec.write_text(json.dumps({"code": code, "args": args}, ensure_ascii=False),
-                        encoding="utf-8")
-        proc = subprocess_run(
-            [sys.executable, "-I", str(runner), str(spec)],
-            capture_output=True, text=True, timeout=timeout, cwd=str(work),
-        )
-        if proc.returncode != 0:
-            err = (proc.stderr or "").strip().splitlines()
-            return {"ok": False, "output": "", "error": err[-1][:200] if err else ("exit " + str(proc.returncode))}
-        for line in reversed((proc.stdout or "").strip().splitlines()):
-            if "<<RESULT>>" in line:
-                data = json.loads(line.split("<<RESULT>>", 1)[1])
-                return {"ok": True, "output": str(data.get("output", "")), "error": ""}
-        return {"ok": False, "output": "", "error": "工具未按契约返回结果"}
-    except SandboxedTimeout:
-        return {"ok": False, "output": "", "error": ("沙箱超时（>" + str(timeout) + "s，疑似死循环）")}
-    except Exception as exc:
+        from .sandbox_runtime import run_python_isolated
+
+        res = run_python_isolated(code, args, timeout=timeout, memory_mb=192)
+        if res.ok:
+            return {"ok": True, "output": "" if res.output is None else str(res.output),
+                    "error": "", "isolation": res.isolation}
+        return {"ok": False, "output": "", "error": res.error, "isolation": res.isolation}
+    except Exception as exc:  # noqa: BLE001
         return {"ok": False, "output": "", "error": ("沙箱异常：" + str(exc))}
-    finally:
-        shutil.rmtree(work, ignore_errors=True)
 
 
 def _register_sandbox_probe(pipeline, session) -> None:
@@ -1946,8 +1926,6 @@ def _register_sandbox_probe(pipeline, session) -> None:
             return True, "非工具实现类修改，跳过执行探针"
         name = d.get("tool_name", "unnamed")
         probes = d.get("probes") or []
-        if session._mode in ("local", "live"):
-            return False, "模型生成的代码仅供审阅，未启用独立隔离执行环境"
         if not probes or not d.get("purpose_task"):
             return False, "未验证：缺少目标题目或独立判分输入"
         validated = []
@@ -1965,11 +1943,14 @@ def _register_sandbox_probe(pipeline, session) -> None:
                                    + " —— 工具代码可运行但结果不正确")
             validated.append(pr["task_id"])
         d["probe_verified"] = True
+        d["probe_isolation"] = r.get("isolation", "")
         return True, ("沙箱实测通过：" + name + " 在 " + str(len(validated))
                       + " 个验证输入上输出正确")
 
-    suite = SandboxSuite(tests=None)
-    suite.tests = [probe_tool_execution] + list(suite.tests)
+    suite = pipeline.sandbox
+    if not isinstance(suite, SandboxSuite):
+        suite = SandboxSuite(tests=None)
+    suite.tests = [probe_tool_execution] + [t for t in suite.tests if t is not probe_tool_execution]
     pipeline.sandbox = suite
 
 

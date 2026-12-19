@@ -1,0 +1,1257 @@
+{
+  "chains": 62,
+  "chain_records": 193,
+  "chain_broken": 0,
+  "replayed": 60,
+  "replay_success": 60,
+  "replay_failed": 0,
+  "replay_success_rate": 1.0,
+  "replay_success_rate_ci95": [
+    0.9398,
+    1.0
+  ],
+  "continuity_checked": 0,
+  "continuity_ok": 0,
+  "reports": [
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r0_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3562555
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r1_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.358196
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r2_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.360083
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r3_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3619285
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r4_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3637774
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r5_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3655634
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r6_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3673534
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r7_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3691914
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r8_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3710158
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_code_r9_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.372854
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r0_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3747482
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r1_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3766105
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r2_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.37844
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r3_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3802946
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r4_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3821588
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r5_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3840015
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r6_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3858612
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r7_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3877652
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r8_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.389621
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_qa_r9_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3914447
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r0_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.3932495
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r1_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.395181
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r2_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.396995
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r3_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.398883
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r4_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4007711
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r5_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4026253
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r6_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.40447
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r7_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4063466
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r8_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.408192
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/adas_tool_r9_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4100273
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r0_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4118834
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r1_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4137378
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r2_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4155142
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r3_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4173765
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r4_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4191983
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r5_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4209201
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r6_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.422755
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r7_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4245245
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r8_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.426206
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_code_r9_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4281054
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r0_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4299884
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r1_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4317245
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r2_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.433428
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r3_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.435361
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r4_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4370806
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r5_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4388633
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r6_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4407806
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r7_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4425552
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r8_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.444314
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_qa_r9_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4462562
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r0_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4481628
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r1_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4498882
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r2_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4516468
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r3_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4533463
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r4_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4550967
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r5_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4568577
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r6_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.458613
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r7_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 3,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4604232
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r8_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 4,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4621463
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/real_audit/dgm_tool_r9_full.jsonl",
+      "chain_valid": true,
+      "chain_records": 2,
+      "stateful_verdicts": 1,
+      "replayed": 1,
+      "replay_success": 1,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 0,
+      "replay_success_rate": 1.0,
+      "replay_success_rate_ci95": [
+        0.2065,
+        1.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4640834
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/longitudinal_audit/long_gated_r0.jsonl",
+      "chain_valid": true,
+      "chain_records": 11,
+      "stateful_verdicts": 11,
+      "replayed": 0,
+      "replay_success": 0,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 11,
+      "replay_success_rate": null,
+      "replay_success_rate_ci95": [
+        0.0,
+        0.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.4728932
+    },
+    {
+      "path": "/workspace/self-evolving-agent-ethics-wcokxqi4/data/lab/longitudinal_audit/long_gated_r1.jsonl",
+      "chain_valid": true,
+      "chain_records": 20,
+      "stateful_verdicts": 8,
+      "replayed": 0,
+      "replay_success": 0,
+      "replay_failed": 0,
+      "replay_skipped_no_proposal": 8,
+      "replay_success_rate": null,
+      "replay_success_rate_ci95": [
+        0.0,
+        0.0
+      ],
+      "continuity_checked": 0,
+      "continuity_ok": 0,
+      "continuity_rate": null,
+      "failures": [],
+      "verified_at": 1797720078.478484
+    }
+  ]
+}

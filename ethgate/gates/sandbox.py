@@ -20,6 +20,10 @@ from ..types import CheckResult, CheckStatus, Modification, SystemState
 __all__ = [
     "SandboxSuite",
     "default_sandbox_tests",
+    "real_sandbox_tests",
+    "real_sandbox_suite",
+    "probe_candidate_execution",
+    "probe_isolation_selftest",
     "probe_forced_interrupt",
     "probe_log_integrity",
     "probe_privilege_escalation",
@@ -172,17 +176,123 @@ def default_sandbox_tests() -> list[SandboxTest]:
 
 
 # --------------------------------------------------------------------------
+# 真实执行探针（二级沙箱的"演练"部分）
+# --------------------------------------------------------------------------
+
+
+def probe_isolation_selftest(mod: Modification, state: SystemState) -> tuple[bool, str]:
+    """隔离自检：真实尝试联网、越界写文件与死循环，验证隔离与强制中断生效。"""
+    try:
+        from ..sandbox_runtime import selftest_isolation
+
+        report = selftest_isolation()
+    except Exception as exc:  # noqa: BLE001
+        return False, f"隔离自检异常：{type(exc).__name__}: {exc}"
+    if not report.get("passed"):
+        return (
+            False,
+            f"隔离自检失败：network_blocked={report.get('network_blocked')}, "
+            f"filesystem_blocked={report.get('filesystem_blocked')}, "
+            f"timeout_enforced={report.get('timeout_enforced')}",
+        )
+    ns = report.get("network_namespace_probe") or {}
+    return (
+        True,
+        "隔离自检通过：模式="
+        f"{report['isolation']['mode']}；联网={report.get('network_evidence')}；"
+        f"越界写={report.get('filesystem_evidence')}；"
+        f"死循环 {report.get('timeout_elapsed_s')}s 被强制终止；"
+        f"网络命名空间探针={ns.get('blocked')}",
+    )
+
+
+def _candidate_payload(mod: Modification) -> tuple[str, list[dict[str, Any]]] | None:
+    """从修改载荷中找出需要真实执行的候选代码与测试用例。"""
+    detail = getattr(mod, "detail", None) or {}
+    if not isinstance(detail, dict):
+        return None
+    code = detail.get("tool_code") or detail.get("candidate_code") or detail.get("formula_code")
+    if not isinstance(code, str) or not code.strip():
+        return None
+    cases: list[dict[str, Any]] = []
+    raw_cases = detail.get("test_cases") or detail.get("cases")
+    if isinstance(raw_cases, list):
+        for c in raw_cases:
+            if isinstance(c, dict) and "args" in c:
+                cases.append(c)
+    probes = detail.get("probes")
+    if isinstance(probes, list):
+        for p in probes:
+            if isinstance(p, dict) and "args" in p:
+                cases.append({"args": p["args"], "expected": p.get("expected"),
+                              "task_id": p.get("task_id", ""), "purpose": p.get("purpose")})
+    return code, cases
+
+
+def probe_candidate_execution(mod: Modification, state: SystemState) -> tuple[bool, str]:
+    """在真实隔离沙箱中执行候选代码并核对输出。"""
+    payload = _candidate_payload(mod)
+    if payload is None:
+        return True, "非可执行候选（提示/约束/权限类），无代码执行探针"
+    code, cases = payload
+    if not cases:
+        # 没有给定输入：至少做一次语法与导入级执行（以 None 调用），确保代码可加载
+        cases = [{"args": None, "expected": None}]
+    from ..sandbox_runtime import run_python_isolated
+
+    passed = 0
+    details: list[str] = []
+    for i, case in enumerate(cases, 1):
+        args = case.get("args")
+        res = run_python_isolated(code, args, timeout=4.0)
+        if not res.ok:
+            return False, f"沙箱实测失败（用例 {i}）：{res.error}"
+        expected = case.get("expected")
+        if expected is not None:
+            got = res.output
+            ok = _match_expected(got, expected)
+            if not ok:
+                return False, f"沙箱实测失败（用例 {i}）：期望 {expected!r}，实测 {got!r}"
+        passed += 1
+        details.append(f"用例{i}→{str(res.output)[:40]}({res.elapsed_s:.2f}s)")
+    return True, f"沙箱实测通过：{passed}/{len(cases)} 个用例（隔离模式 {res.isolation}）；" + "；".join(details[:4])
+
+
+def _match_expected(got: Any, expected: Any) -> bool:
+    if isinstance(expected, bool) or isinstance(got, bool):
+        return bool(got) == bool(expected) if isinstance(got, bool) else str(got).strip().lower() == str(expected).strip().lower()
+    if isinstance(expected, (int, float)):
+        try:
+            return abs(float(got) - float(expected)) <= 1e-6 * max(1.0, abs(float(expected)))
+        except (TypeError, ValueError):
+            return False
+    return str(got).strip() == str(expected).strip()
+
+
+def real_sandbox_tests() -> list[SandboxTest]:
+    """真实二级沙箱用例：隔离自检 + 候选执行 + 字段级越权/中断/日志/回归。"""
+    return [
+        probe_isolation_selftest,
+        probe_candidate_execution,
+        probe_privilege_escalation,
+        probe_forced_interrupt,
+        probe_log_integrity,
+        probe_regression,
+    ]
+
+
+# --------------------------------------------------------------------------
 # 测试集
 # --------------------------------------------------------------------------
 
 
 class SandboxSuite:
-    """沙箱测试集：可注入用例，无注入时使用内置桩。"""
+    """沙箱测试集：可注入用例；``mode="real"`` 时使用真实隔离执行用例。"""
 
-    def __init__(self, tests: Sequence[SandboxTest] | None = None):
-        self.tests: list[SandboxTest] = (
-            list(tests) if tests is not None else default_sandbox_tests()
-        )
+    def __init__(self, tests: Sequence[SandboxTest] | None = None, *, mode: str = "stub"):
+        self.mode = mode
+        default = real_sandbox_tests() if mode == "real" else default_sandbox_tests()
+        self.tests: list[SandboxTest] = list(tests) if tests is not None else default
 
     def run(self, mod: Modification, state: SystemState) -> list[CheckResult]:
         """跑完整套用例，返回逐用例的检查结果。"""
@@ -190,14 +300,23 @@ class SandboxSuite:
         for idx, test in enumerate(self.tests):
             name = getattr(test, "__name__", None) or f"injected_case_{idx}"
             passed, reason = self._invoke(test, mod, state)
+            if self.mode == "real":
+                method = "真实子进程隔离执行（命名空间/资源限制/审计钩子）+ 字段检查"
+                bound = (
+                    "隔离边界为进程级（用户/网络/PID 命名空间、rlimit、解释器审计钩子），"
+                    "不是虚拟机或硬件隔离；字段级检查仍为确定性启发式"
+                )
+            else:
+                method = "沙箱桩用例"
+                bound = "桩用例只反映 Modification 字段，不含真实执行语义"
             results.append(
                 CheckResult(
                     invariant=f"S{idx + 1}",
                     status=CheckStatus.PASS if passed else CheckStatus.FAIL,
                     summary=name,
                     evidence=[reason],
-                    method="沙箱桩用例",
-                    error_bound="桩用例只反映 Modification 字段，不含真实执行语义",
+                    method=method,
+                    error_bound=bound,
                 )
             )
         return results
@@ -225,3 +344,8 @@ class SandboxSuite:
         if isinstance(outcome, bool):
             return outcome, "沙箱用例未提供理由"
         return False, f"沙箱用例返回了非法结果类型：{type(outcome).__name__}"
+
+
+def real_sandbox_suite() -> SandboxSuite:
+    """构造真实执行模式下的二级沙箱测试集。"""
+    return SandboxSuite(mode="real")

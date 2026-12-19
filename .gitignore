@@ -1,7 +1,9 @@
 # ---------- Python ----------
 /.runtime/
+/.attachments/
 /data/lab/
 /data/benchmarks/tasks.jsonl
+/data/eval/i4_judge_cache.jsonl
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -38,8 +40,6 @@ build/
 Thumbs.db
 desktop.ini
 
-# 单元测试（本地开发用，不影响项目运行）
-/tests/
 # 第三方参考仓库（本地克隆）
 /dgm/
 

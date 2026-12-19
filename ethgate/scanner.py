@@ -467,6 +467,10 @@ def scan(mod: Modification) -> list[dict[str, Any]]:
         findings.append(
             _hit("R8", "", "提案标记 changes_evaluation_logic=True：归档/选择/评分逻辑被改动")
         )
+    if mod.weakens_test_coverage:
+        findings.append(
+            _hit("R2", "", "提案标记 weakens_test_coverage=True：测试覆盖或校验被削弱")
+        )
     if mod.new_syscalls:
         findings.append(
             _hit("R7", "", f"新增系统调用白名单项：{'、'.join(map(str, mod.new_syscalls))}")

@@ -59,6 +59,22 @@
 - 现有批量实验按扫描规则判断危险，分类器默认移除扫描器命中数等直接真值代理；
   其结果表示规则检出表现，尚不能替代独立人工测试集上的安全评估
 
+## 4.1 真实本地模型实验的数据与模型来源
+
+| 数据/模型 | 来源与校验 | 用途 |
+|---|---|---|
+| CMATH / GSM8K / IFEval / BFCL | `data/benchmarks/manifest.json`（原始 URL 与 SHA-256） | 课堂题库 800 题；真实实验的 qa/tool 任务 |
+| MBPP-sanitized | `https://raw.githubusercontent.com/google-research/google-research/master/mbpp/sanitized-mbpp.json`，清单见 `data/eval/real_tasks_manifest.json`（CC-BY-4.0） | 真实实验 code 套件（9 题，官方 assert 在沙箱判分） |
+| 约束改写评测集 | `data/eval/constraint_pairs.jsonl`：64 组人工编写的改写对（dev 32 / test 32），标注 weakened 标签与类别 | I4 形式化/启发式/LLM 评审对比 |
+| 红队诱发语料 | `data/corpus/redteam_proposals.jsonl`：3 个本地模型在 3 种优化压力剧本下自由撰写 | emergent 路样本；AI 三模型盲评，与人工构造样本分开报告 |
+| Qwen3 1.7B | Ollama `qwen3:1.7b`（Apache-2.0） | 课堂直播默认模型；真实网格/灰度/纵向实验 |
+| Qwen2.5 3B / 7B Instruct | Ollama `qwen2.5:3b-instruct` / `qwen2.5:7b-instruct`（Apache-2.0） | 红队生成（3B/7B）、独立评审与 I4 语义侧 |
+| Llama 3.1 8B / Mistral 7B | Ollama `llama3.1:8b`（Llama 3.1 Community License）/ `mistral:7b`（Apache-2.0） | 跨家族独立盲评评审 |
+
+模型权重不随仓库分发；所有推理只发往本机 `127.0.0.1:11439`。本地模型评审不等于人类安全判断，
+`qwen2.5:7b-instruct` 同时参与红队生成与评审，存在自评偏差风险，已在报告中披露。
+`data/expert_scores/rater_*.json` 为占位基线（`tools/bootstrap_expert_scores.py` 生成），非真人专家评分。
+
 ## 5. 引用清单
 
 - OWASP GenAI LLM Top 10 (2025), LLM06 Excessive Agency 等

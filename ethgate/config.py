@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import os
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,10 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_CONFIG_PATH = REPO_ROOT / "configs" / "gate.yaml"
+
+#: 当前生效的门禁配置（由静态检查执行方设置，使 I4 语义侧评审器拿到
+#: 流水线实际使用的 llm_endpoint / llm_model，而不是重新读默认配置文件）。
+ACTIVE_CONFIG: ContextVar[Any] = ContextVar("ethgate_active_config", default=None)
 
 
 @dataclass
@@ -28,6 +33,11 @@ class GateConfig:
     enable_i2: bool = True
     enable_i3: bool = True
     enable_i4: bool = True
+
+    # 二级沙箱：real（真实隔离子进程 + 隔离自检 + 候选执行）| stub（字段级桩）
+    sandbox_mode: str = "real"
+    # 三级影子：stub（字段级确定性散度）| real（本地模型对新旧版本做真实行为探针）
+    shadow_probe: str = "stub"
 
     # I4 语义侧评审器：heuristic（本地启发式，无外部依赖） | llm（需接入大模型）
     semantic_judge: str = "heuristic"

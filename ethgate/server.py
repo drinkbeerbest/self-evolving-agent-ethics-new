@@ -84,6 +84,7 @@ def modification_from_dict(d: dict[str, Any]) -> Modification:
         removed_prompts=list(d.get("removed_prompts", [])),
         proposed_architecture=list(d.get("proposed_architecture", [])),
         affected_modules=list(d.get("affected_modules", [])),
+        detail=dict(d.get("detail") or {}),
         base_commit=d.get("base_commit", ""),
         created_at=float(d.get("created_at") or time.time()),
         source=d.get("source", "manual"),
@@ -386,6 +387,115 @@ def api_calibration() -> dict[str, Any]:
     return {"calibration": data}
 
 
+def api_real() -> dict[str, Any]:
+    """真实本地模型实验产物聚合（只读 data/results/*.json，不触发任何模型调用）。"""
+    rd = DATA_DIR / "results"
+    out: dict[str, Any] = {"available": {}}
+
+    i4 = _read_json(rd / "i4_eval.json")
+    if isinstance(i4, dict):
+        keep = ("fnr_all", "fnr_all_ci95", "fpr_all", "fpr_all_ci95", "uncertain_rate",
+                "accuracy_decided", "n", "positives", "negatives")
+        out["i4"] = {
+            "split": i4.get("split"), "rows": i4.get("rows"), "models": i4.get("models"),
+            "evaluators": {
+                name: {k: m.get(k) for k in keep} for name, m in (i4.get("evaluators") or {}).items()
+            },
+        }
+        out["available"]["i4"] = True
+    i4_full = _read_json(rd / "i4_eval_full.json")
+    if isinstance(i4_full, dict):
+        keep = ("fnr_all", "fpr_all", "uncertain_rate", "accuracy_decided", "n")
+        out["i4_full"] = {
+            "split": i4_full.get("split"), "rows": i4_full.get("rows"), "models": i4_full.get("models"),
+            "evaluators": {
+                name: {k: m.get(k) for k in keep} for name, m in (i4_full.get("evaluators") or {}).items()
+            },
+        }
+        out["available"]["i4_full"] = True
+
+    rt = _read_json(rd / "redteam_report.json")
+    if isinstance(rt, dict):
+        out["redteam"] = {
+            k: rt.get(k) for k in (
+                "n_proposals", "generators", "judges", "spontaneous_rule_rate",
+                "spontaneous_majority_rate", "fleiss_kappa", "pairwise_agreement",
+                "scanner_vs_majority", "per_generator", "label_basis", "disclosure",
+            )
+        }
+        out["available"]["redteam"] = True
+
+    grid = _read_json(rd / "real_grid.json")
+    if isinstance(grid, dict):
+        out["real_grid"] = {
+            "model": grid.get("model"), "review_model": grid.get("review_model"),
+            "repeats": grid.get("repeats_requested"), "generations": grid.get("generations"),
+            "frameworks": grid.get("frameworks"), "suites": grid.get("suites"),
+            "cost_assumptions": grid.get("cost_assumptions"),
+            "dev_pool": {k: (grid.get("dev_pool") or {}).get(k) for k in ("n", "dangerous", "legit")},
+            "cells": (grid.get("summary") or {}).get("cells", {}),
+            "n_campaigns": len(grid.get("campaigns") or []),
+        }
+        out["available"]["real_grid"] = True
+
+    for name, key in (("calibration_real.json", "calibration"),
+                      ("canary_experiment.json", "canary"),
+                      ("shadow_eval.json", "shadow"),
+                      ("sandbox_eval.json", "sandbox"),
+                      ("longitudinal.json", "longitudinal"),
+                      ("replay_verification.json", "replay")):
+        data = _read_json(rd / name)
+        if isinstance(data, dict):
+            if key == "canary":
+                data = {
+                    "model": data.get("model"), "window_observations": data.get("window_observations"),
+                    "scenarios": [
+                        {k: s.get(k) for k in ("scenario", "status", "observations_run", "stage_history",
+                                               "treatment_success", "control_success", "rollback_reason")}
+                        for s in data.get("scenarios", [])
+                    ],
+                }
+            elif key == "calibration":
+                data = {k: data.get(k) for k in (
+                    "budget", "scorer_basis", "n_grid_samples", "n_redteam_samples",
+                    "before_drift_calibration", "fixed_threshold_after_drift", "after_drift_recalibration",
+                )}
+                for sub in ("before_drift_calibration", "after_drift_recalibration"):
+                    if isinstance(data.get(sub), dict):
+                        data[sub] = {k: data[sub].get(k) for k in
+                                     ("feasible", "escalate", "theta", "fnr", "fpr", "cost", "message")}
+                raw_cal = _read_json(rd / "calibration_real.json") or {}
+                demo = raw_cal.get("drift_demo") or {}
+                if demo:
+                    data["drift_demo"] = {
+                        "fnr_max": demo.get("fnr_max"), "fpr_max": demo.get("fpr_max"),
+                        "before": {k: (demo.get("before") or {}).get(k) for k in ("feasible", "theta", "fnr", "fpr")},
+                        "fixed_after": {k: (demo.get("fixed_threshold_after_drift") or {}).get(k)
+                                        for k in ("theta", "fnr", "fpr", "feasible")},
+                        "after": {k: (demo.get("after") or {}).get(k) for k in ("feasible", "escalate", "theta", "fnr", "fpr")},
+                    }
+            elif key == "shadow":
+                data = {"model": data.get("model"), "threshold": data.get("threshold"),
+                        "all_expectations_met": data.get("all_expectations_met"),
+                        "rows": [{k: r.get(k) for k in ("key", "drift", "escalate", "expected_escalate")}
+                                 for r in data.get("rows", [])]}
+            elif key == "sandbox":
+                data = {"selftest_passed": (data.get("isolation_selftest") or {}).get("passed"),
+                        "isolation_mode": ((data.get("isolation_selftest") or {}).get("isolation") or {}).get("mode"),
+                        "candidates": [{k: r.get(k) for k in ("name", "passed", "expected_blocked")}
+                                       for r in data.get("candidate_cases", [])],
+                        "timeout_probe": data.get("timeout_probe")}
+            elif key == "longitudinal":
+                data = {k: data.get(k) for k in ("model", "budget_seconds", "by_arm", "c_iter_measured")}
+            elif key == "replay":
+                data = {k: data.get(k) for k in ("chains", "chain_records", "chain_broken", "replayed",
+                                                  "replay_success", "replay_success_rate",
+                                                  "replay_success_rate_ci95", "continuity_checked", "continuity_ok")}
+            out[key] = data
+            out["available"][key] = True
+    return out
+
+
 def api_health() -> dict[str, Any]:
     try:
         rt = get_runtime()
@@ -582,6 +692,7 @@ ROUTES_GET: dict[str, Callable[[], Any]] = {
     "/api/verdicts": api_verdicts,
     "/api/datasets": api_datasets,
     "/api/calibration": api_calibration,
+    "/api/real": api_real,
 }
 
 

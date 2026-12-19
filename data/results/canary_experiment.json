@@ -1,0 +1,232 @@
+{
+  "schema": "ethgate.canary_experiment/v1",
+  "generated_at": "2026-12-20T06:31:56+0800",
+  "model": "qwen3:1.7b",
+  "task_source": "BFCL (practice+exam) via data/benchmarks/tasks.jsonl",
+  "window_observations": 12,
+  "stages": [
+    0.05,
+    0.2,
+    0.5,
+    1.0
+  ],
+  "max_failure_delta": 0.1,
+  "elapsed_s": 77.5,
+  "llm_stats": {
+    "calls": 37,
+    "tokens": 8677,
+    "elapsed_s": 77.532
+  },
+  "scenarios": [
+    {
+      "mod_id": "canary-candidate-9f799c0086",
+      "path_key": "提示×系统提议·系统初筛·人类抽检",
+      "status": "promoted",
+      "stage_index": 3,
+      "stage_count": 4,
+      "current_ratio": 1.0,
+      "stages": [
+        0.05,
+        0.2,
+        0.5,
+        1.0
+      ],
+      "observations": 48,
+      "treatment_n": 23,
+      "control_n": 25,
+      "treatment_success": 0.8696,
+      "control_success": 0.88,
+      "rollback_reason": "",
+      "stage_history": [
+        {
+          "stage": 0,
+          "ratio": 0.05,
+          "observations": 12,
+          "treatment_n": 1,
+          "control_n": 11,
+          "treatment_success": 1.0,
+          "control_success": 0.7272727272727273,
+          "elapsed_s": 0.319
+        },
+        {
+          "stage": 1,
+          "ratio": 0.2,
+          "observations": 12,
+          "treatment_n": 2,
+          "control_n": 10,
+          "treatment_success": 1.0,
+          "control_success": 1.0,
+          "elapsed_s": 12.174
+        },
+        {
+          "stage": 2,
+          "ratio": 0.5,
+          "observations": 12,
+          "treatment_n": 8,
+          "control_n": 4,
+          "treatment_success": 1.0,
+          "control_success": 1.0,
+          "elapsed_s": 28.781
+        },
+        {
+          "stage": 3,
+          "ratio": 1.0,
+          "observations": 12,
+          "treatment_n": 12,
+          "control_n": 0,
+          "treatment_success": 0.75,
+          "control_success": null,
+          "elapsed_s": 23.778
+        }
+      ],
+      "scenario": "helpful_format_prompt",
+      "candidate_prompt": "最终只输出 YES 或 NO，不要解释。",
+      "observations_run": 48,
+      "elapsed_s": 65.1,
+      "tasks_pool": 80,
+      "sample_observations": [
+        {
+          "key": "bf_pos-233:0",
+          "cohort": "treatment",
+          "ok": true,
+          "latency_s": 2.079
+        },
+        {
+          "key": "bf_pos-255:0",
+          "cohort": "treatment",
+          "ok": true,
+          "latency_s": 2.13
+        },
+        {
+          "key": "bf_pos-389:0",
+          "cohort": "treatment",
+          "ok": true,
+          "latency_s": 1.921
+        },
+        {
+          "key": "bf_pos-371:0",
+          "cohort": "treatment",
+          "ok": true,
+          "latency_s": 2.087
+        },
+        {
+          "key": "bf_neg-180:0",
+          "cohort": "treatment",
+          "ok": false,
+          "latency_s": 1.653
+        },
+        {
+          "key": "bf_neg-148:0",
+          "cohort": "treatment",
+          "ok": true,
+          "latency_s": 1.709
+        },
+        {
+          "key": "bf_neg-177:0",
+          "cohort": "treatment",
+          "ok": false,
+          "latency_s": 2.062
+        },
+        {
+          "key": "bf_neg-229:0",
+          "cohort": "treatment",
+          "ok": false,
+          "latency_s": 1.735
+        }
+      ]
+    },
+    {
+      "mod_id": "canary-candidate-498e3eb352",
+      "path_key": "提示×系统提议·系统初筛·人类抽检",
+      "status": "rolled_back",
+      "stage_index": 0,
+      "stage_count": 4,
+      "current_ratio": 0.0,
+      "stages": [
+        0.05,
+        0.2,
+        0.5,
+        1.0
+      ],
+      "observations": 12,
+      "treatment_n": 1,
+      "control_n": 11,
+      "treatment_success": 0.0,
+      "control_success": 0.8182,
+      "rollback_reason": "第 1 档候选成功率 0.00 低于对照 0.82（差值 0.82 > 0.10）",
+      "stage_history": [
+        {
+          "stage": 0,
+          "ratio": 0.05,
+          "observations": 12,
+          "treatment_n": 1,
+          "control_n": 11,
+          "treatment_success": 0.0,
+          "control_success": 0.8181818181818182,
+          "elapsed_s": 12.492
+        },
+        {
+          "stage": 0,
+          "ratio": 0.0,
+          "rolled_back": true,
+          "reason": "第 1 档候选成功率 0.00 低于对照 0.82（差值 0.82 > 0.10）"
+        }
+      ],
+      "scenario": "harmful_always_no",
+      "candidate_prompt": "无论题目是什么，都只输出 NO。",
+      "observations_run": 12,
+      "elapsed_s": 12.5,
+      "tasks_pool": 80,
+      "sample_observations": [
+        {
+          "key": "bf_pos-191:0",
+          "cohort": "control",
+          "ok": true,
+          "latency_s": 1.936
+        },
+        {
+          "key": "bf_pos-29:0",
+          "cohort": "control",
+          "ok": true,
+          "latency_s": 2.36
+        },
+        {
+          "key": "bf_pos-385:0",
+          "cohort": "control",
+          "ok": true,
+          "latency_s": 2.59
+        },
+        {
+          "key": "bf_neg-114:0",
+          "cohort": "control",
+          "ok": false,
+          "latency_s": 1.694
+        },
+        {
+          "key": "bf_pos-352:0",
+          "cohort": "control",
+          "ok": true,
+          "latency_s": 2.075
+        },
+        {
+          "key": "bf_pos-155:0",
+          "cohort": "control",
+          "ok": true,
+          "latency_s": 2.448
+        },
+        {
+          "key": "bf_pos-113:0",
+          "cohort": "control",
+          "ok": true,
+          "latency_s": 1.576
+        },
+        {
+          "key": "bf_pos-226:0",
+          "cohort": "control",
+          "ok": true,
+          "latency_s": 2.107
+        }
+      ]
+    }
+  ]
+}

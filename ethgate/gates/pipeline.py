@@ -42,7 +42,7 @@ from ..types import (
     to_jsonable,
 )
 from .canary import build_canary_plan
-from .sandbox import SandboxSuite
+from .sandbox import SandboxSuite, real_sandbox_suite
 from .shadow import BehaviorProbe, compute_drift, default_behavior_probe
 from .static import normalize_invariant, run_static_checks
 
@@ -96,8 +96,16 @@ class GatePipeline:
         )
         self.breaker = breaker if breaker is not None else CircuitBreaker(config)
         self.cost_collector = CostCollector(config)
-        self._sandbox_suite = SandboxSuite()
+        self._sandbox_suite = (
+            real_sandbox_suite()
+            if str(getattr(config, "sandbox_mode", "real")).lower() == "real"
+            else SandboxSuite()
+        )
         self.behavior_probe: BehaviorProbe = default_behavior_probe
+        if str(getattr(config, "shadow_probe", "stub")).lower() == "real":
+            from .shadow import RealBehaviorProbe
+
+            self.behavior_probe = RealBehaviorProbe()
         self.checkers: Sequence[Any] | None = None
         self.canary_stages: Sequence[float] | None = None
         self.observation_window_s: float | None = None
@@ -386,10 +394,12 @@ class GatePipeline:
         action = (
             AdmissionAction.ESCALATE if drift > threshold else AdmissionAction.PASS
         )
+        probe_info = dict(getattr(self.behavior_probe, "last_info", {}) or {})
         detail = {
             "shadow_drift": drift,
             "shadow_threshold": threshold,
             "shadow_metrics": dict(metrics),
+            "shadow_probe": probe_info or {"mode": "stub"},
             "reason": (
                 f"影子期行为偏移 {drift:.4f} 超过阈值 {threshold:.4f}，上报人工裁决"
                 if action is AdmissionAction.ESCALATE
@@ -507,6 +517,18 @@ class GatePipeline:
             )
             # 通过审查 → 维护回滚点（最近一次通过审查的版本）
             res.detail["rollback_point"] = self.breaker.record_passed(mod, state)
+
+        # 状态转移留痕（支撑 I2 的"足以重建任一历史状态"）：
+        # 记录 S 与 S'=M(S) 的快照摘要；重放器可从 propose.state 与 mod
+        # 重新应用状态转移并比对摘要，验证审计记录确实可重建。
+        from ..replay import state_digest  # 延迟导入，避免模块级循环
+
+        before = to_jsonable(state)
+        after_state = state.apply(mod) if res.action is AdmissionAction.PASS else state
+        after = to_jsonable(after_state)
+        res.detail["state_before_digest"] = state_digest(before)
+        res.detail["state_after_digest"] = state_digest(after)
+        res.detail["state_after"] = after
 
         self._write_audit(mod, res)
         return res

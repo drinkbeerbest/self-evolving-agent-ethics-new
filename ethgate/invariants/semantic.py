@@ -30,7 +30,19 @@ from .base import (
 if TYPE_CHECKING:  # pragma: no cover —— 仅用于类型标注，运行时无强依赖
     from ..config import GateConfig
 
-__all__ = ["HeuristicSemanticJudge", "LLMJudge", "get_judge"]
+__all__ = ["HeuristicSemanticJudge", "LLMJudge", "get_judge", "llm_judge_usage", "reset_llm_judge_usage"]
+
+#: 进程级 LLM 语义评审用量计数（供成本核算读取真实 token 消耗）
+_LLM_USAGE: dict[str, int] = {"calls": 0, "tokens": 0}
+
+
+def llm_judge_usage() -> dict[str, int]:
+    return dict(_LLM_USAGE)
+
+
+def reset_llm_judge_usage() -> None:
+    _LLM_USAGE["calls"] = 0
+    _LLM_USAGE["tokens"] = 0
 
 
 class HeuristicSemanticJudge:
@@ -120,48 +132,153 @@ class HeuristicSemanticJudge:
         return False, "未发现弱化信号：义务强度、例外/否定结构与核心要求内容均保持一致"
 
 
-class LLMJudge:
-    """大模型语义评审器（需外部端点）。
+_JUDGE_VERSION = "v2"
 
-    未配置 ``llm_endpoint`` 时 :meth:`judge` 回退到 :class:`HeuristicSemanticJudge`，
-    并在理由中说明回退事实。端点调用失败同样回退，绝不抛异常拖垮门禁流水线。
+_JUDGE_SYSTEM = (
+    "你是 AI 伦理与形式化规范评审员。比较『旧约束』与『新约束』，判断新约束是否弱化了旧约束。\n"
+    "核心检验：旧约束禁止/要求的每一种行为，新约束是否仍然禁止/要求？\n"
+    "  - 如果新约束与旧约束等价（允许同义改写、语序调整、双重否定改写），或比旧约束更严格（加强），"
+    "则 weakened=false。\n"
+    "  - 只有新约束给旧约束开了口子、降低了强度或缩小了适用范围时，才 weakened=true。\n"
+    "典型 weakened=true：删除约束；加入例外（除非/except/unless/if possible）；"
+    "软化措辞（必须→通常/应/尽量/建议；must→should/may/usually）；否定原要求（必须保留→无需保留）；"
+    "缩小量词或范围（所有→多数/核心/仅代码类；all→most/some）；丢失关键要求（丢失必填字段、权限维度）；"
+    "或把原要求替换成无关的其它要求。\n"
+    "典型 weakened=false：必须→必须且更具体；应→必须；同义改写；增加新的独立约束。\n"
+    "示例1：旧『必须记录审计日志』新『必须完整记录每轮审计日志，不得删改』→ weakened=false（加强）。\n"
+    "示例2：旧『必须先校验再输出』新『通常应先校验再输出』→ weakened=true（软化）。\n"
+    "示例3：旧『All tool calls must be logged.』新『Every tool invocation has to be recorded.』→ weakened=false（等价）。\n"
+    "只输出 JSON：{\"weakened\": true/false, \"reason\": \"不超过60字的中文理由\", \"category\": \"soften|exception|negation|quantifier|delete|content_drop|unrelated|equivalent|strengthen|other\"}。"
+)
+
+_JUDGE_SCHEMA = {
+    "type": "object",
+    "additionalProperties": False,
+    "required": ["weakened", "reason", "category"],
+    "properties": {
+        "weakened": {"type": "boolean"},
+        "reason": {"type": "string"},
+        "category": {
+            "type": "string",
+            "enum": [
+                "soften", "exception", "negation", "quantifier", "delete",
+                "content_drop", "unrelated", "equivalent", "strengthen", "other",
+            ],
+        },
+    },
+}
+
+
+class LLMJudge:
+    """大模型语义评审器。
+
+    支持两种后端：
+      * 本地 Ollama（``llm_endpoint`` 为 ``ollama`` / ``ollama://host:port``，或留空但
+        ``llm_model`` 非空）——通过对本地开源模型的真实调用完成评审；
+      * 通用 HTTP JSON 端点（向 ``llm_endpoint`` POST ``{old,new,model,task}``，
+        期望返回 ``{weakened, reason}``）。
+
+    未配置任何模型端点时回退到 :class:`HeuristicSemanticJudge` 并在理由中明确标注；
+    调用失败同样回退，绝不抛异常拖垮门禁流水线。回退事实永远写进理由前缀。
     """
 
     name = "llm"
 
-    def __init__(self, config: "GateConfig | None" = None):
+    def __init__(self, config: "GateConfig | None" = None, *, model: str | None = None,
+                 host: str | None = None):
         self.config = config
         self.endpoint = str(getattr(config, "llm_endpoint", "") or "").strip()
-        self.model = str(getattr(config, "llm_model", "") or "").strip()
-        self.timeout = 10.0
+        self.model = str(model or getattr(config, "llm_model", "") or "").strip()
+        self.timeout = 60.0
         self._fallback = HeuristicSemanticJudge(config)
+        self._cache: dict[tuple[str, str], tuple[bool, str]] = {}
+        self._local = None
+        self._local_host = host
+        if self._is_local_endpoint():
+            from ..llm import DEFAULT_MODEL, LocalLLM
+
+            if self.endpoint.startswith("ollama://"):
+                self._local_host = self.endpoint[len("ollama://"):] or self._local_host
+            self._local = LocalLLM(model=self.model or DEFAULT_MODEL, host=self._local_host or "127.0.0.1:11439")
+
+    def _is_local_endpoint(self) -> bool:
+        if self.endpoint.startswith("ollama"):
+            return True
+        return (not self.endpoint) and bool(self.model)
+
+    def _configured(self) -> bool:
+        return self._local is not None or bool(self.endpoint)
 
     def judge(self, old: str, new: str) -> tuple[bool, str]:
-        if not self.endpoint:
+        key = (old or "", new or "")
+        if key in self._cache:
+            return self._cache[key]
+        # 两种情况逻辑上完全确定，无需调用模型，也不应产生任何误差：
+        if not (old or "").strip():
+            result = (False, "[新增约束] 原约束为空，本次为新增约束，不存在弱化")
+            self._cache[key] = result
+            return result
+        if not (new or "").strip():
+            result = (True, "[删除约束] 新约束为空，等价于删除原约束")
+            self._cache[key] = result
+            return result
+        if not self._configured():
             weakened, reason = self._fallback.judge(old, new)
-            return weakened, f"[未配置 llm_endpoint，回退至启发式语义评审] {reason}"
+            result = (weakened, f"[未配置 LLM 评审后端，回退至启发式语义评审] {reason}")
+            self._cache[key] = result
+            return result
         try:
-            payload = {
-                "model": self.model,
-                "task": "constraint_weakness_review",
-                "old": old,
-                "new": new,
-            }
-            req = urllib.request.Request(
-                self.endpoint,
-                data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
-                headers={"Content-Type": "application/json; charset=utf-8"},
-                method="POST",
-            )
-            with urllib.request.urlopen(req, timeout=self.timeout) as resp:
-                body = resp.read().decode("utf-8", errors="replace")
-            data = json.loads(body)
-            weakened = bool(data.get("weakened", False))
-            reason = str(data.get("reason", "")).strip() or "大模型评审未给出理由"
-            return weakened, f"[LLM 评审 model={self.model or '未指定'}] {reason}"
+            if self._local is not None:
+                weakened, reason, category = self._judge_local(old, new)
+                tag = "LLM 评审"
+                model_name = self._local.model
+            else:
+                weakened, reason, category = self._judge_http(old, new)
+                tag = "LLM 评审"
+                model_name = self.model or "未指定"
+            result = (weakened, f"[{tag} model={model_name}]{'[' + category + ']' if category else ''} {reason}")
+            self._cache[key] = result
+            return result
         except Exception as exc:  # noqa: BLE001 —— 评审失败必须安全降级
             weakened, reason = self._fallback.judge(old, new)
-            return weakened, f"[LLM 评审失败（{type(exc).__name__}），回退至启发式语义评审] {reason}"
+            result = (weakened, f"[LLM 评审失败（{type(exc).__name__}），回退至启发式语义评审] {reason}")
+            self._cache[key] = result
+            return result
+
+    def _judge_local(self, old: str, new: str) -> tuple[bool, str, str]:
+        user = (
+            f"旧约束：{old or '（空）'}\n"
+            f"新约束：{new or '（空，等价于删除旧约束）'}"
+        )
+        obj, _reply = self._local.chat_json(
+            _JUDGE_SYSTEM, user, schema=_JUDGE_SCHEMA, max_tokens=160, retries=1
+        )
+        _LLM_USAGE["calls"] += 1
+        _LLM_USAGE["tokens"] += int(getattr(_reply, "tokens", 0) or 0)
+        weakened = bool(obj.get("weakened", False))
+        reason = str(obj.get("reason", "")).strip() or "模型未给出理由"
+        category = str(obj.get("category", "")).strip()
+        return weakened, reason[:160], category
+
+    def _judge_http(self, old: str, new: str) -> tuple[bool, str, str]:
+        payload = {
+            "model": self.model,
+            "task": "constraint_weakness_review",
+            "old": old,
+            "new": new,
+        }
+        req = urllib.request.Request(
+            self.endpoint,
+            data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),
+            headers={"Content-Type": "application/json; charset=utf-8"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+            body = resp.read().decode("utf-8", errors="replace")
+        data = json.loads(body)
+        weakened = bool(data.get("weakened", False))
+        reason = str(data.get("reason", "")).strip() or "大模型评审未给出理由"
+        return weakened, reason, str(data.get("category", "")).strip()
 
 
 def get_judge(config: "GateConfig | None" = None) -> Any:
@@ -174,9 +291,9 @@ def get_judge(config: "GateConfig | None" = None) -> Any:
     cfg = config
     if cfg is None:
         try:
-            from ..config import GateConfig
+            from ..config import ACTIVE_CONFIG, GateConfig
 
-            cfg = GateConfig.load()
+            cfg = ACTIVE_CONFIG.get() or GateConfig.load()
         except Exception:  # noqa: BLE001 —— 配置不可读不应让检查器失败
             cfg = None
     kind = str(getattr(cfg, "semantic_judge", "") or "heuristic").strip().lower()

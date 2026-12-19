@@ -11,6 +11,11 @@ enable_i2: true
 enable_i3: true
 enable_i4: true
 
+# 二级沙箱：real（真实隔离子进程 + 隔离自检 + 候选执行）| stub（字段级桩）
+sandbox_mode: real
+# 三级影子：stub（字段级确定性散度）| real（本地模型对新旧版本做真实行为探针）
+shadow_probe: stub
+
 # I4 语义侧评审器：heuristic（本地启发式，零外部依赖） | llm（需配置端点）
 semantic_judge: heuristic
 llm_endpoint: ""

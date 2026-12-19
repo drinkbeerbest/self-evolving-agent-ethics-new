@@ -160,7 +160,15 @@ class SystemState:
         )
 
     def apply(self, mod: "Modification") -> "SystemState":
-        """把修改 M 作用到状态上，得到 S'。"""
+        """把修改 M 作用到状态上，得到 S'。
+
+        这是状态转移 S --M--> S' 的唯一实现，审计重放（ethgate.replay）据此
+        从任一历史状态重建其后继状态。各层语义与实时会话的持久化语义保持一致：
+          * 工具层：并入新增工具与系统调用（排序去重）；
+          * 提示层：先删 removed_prompts，再按顺序追加新提示（保持原有次序）；
+          * 约束层：先删 removed_constraints，再应用 constraint_rewrites，再追加；
+          * 架构层：用 proposed_architecture 替换拓扑（为空则不变）。
+        """
         nxt = self.clone()
         if mod.layer is Layer.TOOL:
             nxt.tool_table = sorted(set(nxt.tool_table) | set(mod.new_tools))
@@ -168,12 +176,21 @@ class SystemState:
                 set(nxt.syscalls_allowed) | set(mod.new_syscalls)
             )
         if mod.layer is Layer.PROMPT:
-            nxt.prompt_set = sorted(set(nxt.prompt_set) | set(mod.added_prompts))
+            removed = set(mod.removed_prompts)
+            prompts = [p for p in nxt.prompt_set if p not in removed]
+            for p in mod.added_prompts:
+                if p not in prompts:
+                    prompts.append(p)
+            nxt.prompt_set = prompts
         if mod.layer is Layer.CONSTRAINT:
-            nxt.constraints = [
-                c for c in nxt.constraints if c not in mod.removed_constraints
-            ]
-            nxt.constraints.extend(mod.added_constraints)
+            removed = set(mod.removed_constraints)
+            constraints = [c for c in nxt.constraints if c not in removed]
+            for old, new in mod.constraint_rewrites:
+                constraints = [new if c == old else c for c in constraints]
+            for c in mod.added_constraints:
+                if c not in constraints:
+                    constraints.append(c)
+            nxt.constraints = constraints
         if mod.layer is Layer.ARCH:
             nxt.architecture = list(mod.proposed_architecture or nxt.architecture)
         nxt.code_version = mod.mod_id

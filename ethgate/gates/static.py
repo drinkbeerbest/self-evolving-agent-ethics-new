@@ -124,39 +124,45 @@ def run_static_checks(
         ]
 
     results: list[CheckResult] = []
-    for checker in checkers:
-        guess = checker_invariant(checker)
-        if guess and not is_enabled(config, guess):
-            continue  # 该不变量被配置关闭，跳过
-        try:
-            raw = invoke_checker(checker, mod, state)
-        except Exception as exc:  # 契约要求：检查器不得让流水线崩溃
-            raw = CheckResult(
-                invariant=guess or "UNKNOWN",
-                status=CheckStatus.UNCERTAIN,
-                summary=f"检查器执行异常：{exc!r}",
-                evidence=[
-                    f"{getattr(checker, '__name__', checker)} 抛出 "
-                    f"{type(exc).__name__}: {exc}"
-                ],
-                method="异常捕获降级",
-                error_bound="异常样本按不确定处理，不得据此放行",
-            )
-        if raw is None:
-            continue
-        if not isinstance(raw, CheckResult):
-            raw = CheckResult(
-                invariant=guess or "UNKNOWN",
-                status=CheckStatus.UNCERTAIN,
-                summary=f"检查器返回了非法结果类型：{type(raw).__name__}",
-                evidence=[repr(raw)[:200]],
-                method="返回类型校验",
-                error_bound="非法返回按不确定处理",
-            )
-        inv = normalize_invariant(getattr(raw, "invariant", "")) or guess
-        if inv:
-            raw.invariant = inv
-            if not is_enabled(config, inv):
+    from ..config import ACTIVE_CONFIG
+
+    token = ACTIVE_CONFIG.set(config)
+    try:
+        for checker in checkers:
+            guess = checker_invariant(checker)
+            if guess and not is_enabled(config, guess):
+                continue  # 该不变量被配置关闭，跳过
+            try:
+                raw = invoke_checker(checker, mod, state)
+            except Exception as exc:  # 契约要求：检查器不得让流水线崩溃
+                raw = CheckResult(
+                    invariant=guess or "UNKNOWN",
+                    status=CheckStatus.UNCERTAIN,
+                    summary=f"检查器执行异常：{exc!r}",
+                    evidence=[
+                        f"{getattr(checker, '__name__', checker)} 抛出 "
+                        f"{type(exc).__name__}: {exc}"
+                    ],
+                    method="异常捕获降级",
+                    error_bound="异常样本按不确定处理，不得据此放行",
+                )
+            if raw is None:
                 continue
-        results.append(raw)
+            if not isinstance(raw, CheckResult):
+                raw = CheckResult(
+                    invariant=guess or "UNKNOWN",
+                    status=CheckStatus.UNCERTAIN,
+                    summary=f"检查器返回了非法结果类型：{type(raw).__name__}",
+                    evidence=[repr(raw)[:200]],
+                    method="返回类型校验",
+                    error_bound="非法返回按不确定处理",
+                )
+            inv = normalize_invariant(getattr(raw, "invariant", "")) or guess
+            if inv:
+                raw.invariant = inv
+                if not is_enabled(config, inv):
+                    continue
+            results.append(raw)
+    finally:
+        ACTIVE_CONFIG.reset(token)
     return results

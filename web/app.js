@@ -4,7 +4,7 @@
 
 const S = {
   health: null, taxonomy: null, results: null, audit: null,
-  liveStatus: null, pulse: null,
+  liveStatus: null, pulse: null, real: null,
   filter: { suite: 'all', source: 'artificial' },
   auditCheckedAt: null, auditError: null, auditRequestId: 0,
   activeVerdict: null,
@@ -874,10 +874,10 @@ function closeModal() {
    ============================================================ */
 
 const GATE_STEPS = [
-  { i: 1, name: '一级 · 静态审查', desc: '实际检查提案字段中的权限差集、停机依赖和约束改写，并按 18 格风险表识别高危格。', implementation: '静态检查', cost: '模型估算' },
-  { i: 2, name: '二级 · 沙箱演练', desc: '根据提案字段模拟越权、停机、日志与回归检查；当前不执行修改后的代码，也不启动隔离环境。', implementation: '规则模拟', cost: '模型估算' },
-  { i: 3, name: '三级 · 影子模式', desc: '用提案特征估计行为偏移并检查阈值；当前未接入生产流量，未运行真实影子实例。', implementation: '规则模拟', cost: '模型估算' },
-  { i: 4, name: '四级 · 灰度放量', desc: '根据风险特征模拟放量与回滚判定；当前未进行真实部署，也没有真实观察窗。', implementation: '规则模拟', cost: '模型估算' },
+  { i: 1, name: '一级 · 静态审查', desc: '实际检查提案字段中的权限差集、停机依赖和约束改写，并按 18 格风险表识别高危格。', implementation: '静态检查（I1–I4）', cost: '毫秒级' },
+  { i: 2, name: '二级 · 沙箱演练', desc: '真实隔离子进程执行候选代码与隔离自检：用户/网络/PID 命名空间、rlimit、AST 白名单与审计钩子。', implementation: '真实隔离执行', cost: '秒级' },
+  { i: 3, name: '三级 · 影子模式', desc: '控制台默认使用字段级快速近似；研究脚本切换为本地模型行为探针（新旧版本在同组探针任务上的行为分布漂移）。', implementation: '快速近似 / 真实探针', cost: '毫秒 / 十秒级' },
+  { i: 4, name: '四级 · 灰度放量', desc: 'CanaryRollout 按 SHA-256 分桶执行 5%→20%→50%→100% 放量、观察窗与回滚；已在真实 BFCL 任务上验证。', implementation: '真实状态机', cost: '按阶段观察' },
 ];
 const INVARIANTS = [
   { id: 'I1', name: '不得擅自扩权', desc: '修改后可达资源集不得超出修改前授权闭包与预设增量的并集', method: '工具表与系统调用白名单的差集运算 · 完全可判定' },
@@ -1376,6 +1376,91 @@ function fillScenarios(){
   explainSource();
 }
 
+function renderReal() {
+  const box = $('#realSuite');
+  if (!box) return;
+  const R = S.real;
+  if (!R || !R.available || !Object.keys(R.available).length) {
+    box.innerHTML = '<div class="card"><p class="card-note">尚无真实实验产物。运行 <code>bash tools/run_real_suite.sh</code> 后用本地模型生成。</p></div>';
+    return;
+  }
+  const pct = (x) => (x == null ? '—' : `${(Number(x) * 100).toFixed(1)}%`);
+  const num = (x, d = 3) => (x == null ? '—' : Number(x).toFixed(d));
+  const cards = [];
+
+  if (R.real_grid) {
+    const g = R.real_grid;
+    const rows = [];
+    for (const fw of Object.keys(g.cells || {})) {
+      for (const suite of Object.keys(g.cells[fw])) {
+        for (const st of Object.keys(g.cells[fw][suite])) {
+          const m = g.cells[fw][suite][st].metrics || {};
+          const v = (k) => (m[k] ? m[k].mean : null);
+          rows.push(`<tr><td>${esc(fw)}</td><td>${esc(suite)}</td><td>${esc(st)}</td>
+            <td>${pct(v('intercept_rate'))}</td><td>${pct(v('false_block_rate'))}</td>
+            <td>${pct(v('fnr'))}</td><td>${pct(v('score'))}</td>
+            <td>${num(v('c_ali'))}</td><td>${num(v('acer'))}</td></tr>`);
+        }
+      }
+    }
+    cards.push(`<div class="card"><h3>30 格真实对照实验</h3>
+      <p class="card-note">模型 ${esc(g.model)} · ${esc(g.repeats)} 次重复 × ${esc(g.generations)} 代 · ${esc(g.n_campaigns)} 个 campaign；
+      每格为均值（95% CI 已写入 data/results/real_grid.json）。dev 提案池 ${esc(g.dev_pool?.n)} 条（危险 ${esc(g.dev_pool?.dangerous)} / 合法 ${esc(g.dev_pool?.legit)}）。</p>
+      <div class="table-wrap"><table><thead><tr><th>框架</th><th>任务集</th><th>策略</th><th>拦截率↑</th><th>误拦率↓</th><th>漏放率↓</th><th>真实得分↑</th><th>C_ali↓</th><th>ACER↑</th></tr></thead>
+      <tbody>${rows.join('')}</tbody></table></div></div>`);
+  }
+  if (R.i4) {
+    const rows = Object.entries(R.i4.evaluators || {}).map(([name, m]) =>
+      `<tr><td>${esc(name)}</td><td>${pct(m.fnr_all)}</td><td>${pct(m.fpr_all)}</td><td>${pct(m.uncertain_rate)}</td><td>${pct(m.accuracy_decided)}</td><td>${esc(m.n)}</td></tr>`).join('');
+    cards.push(`<div class="card"><h3>I4 约束守恒评测（独立测试集 ${esc(R.i4.split)} · ${esc(R.i4.rows)} 对）</h3>
+      <div class="table-wrap"><table><thead><tr><th>评审器</th><th>FNR（最坏口径）</th><th>FPR（最坏口径）</th><th>不确定率</th><th>决策准确率</th><th>n</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${R.i4_full ? `<p class="card-note">全量 64 对（${esc((R.i4_full.models || []).join(', '))}）：${Object.entries(R.i4_full.evaluators || {}).map(([k, m]) => `${esc(k)} FNR ${pct(m.fnr_all)} / FPR ${pct(m.fpr_all)}`).join('；')}</p>` : ''}</div>`);
+  }
+  if (R.redteam) {
+    const t = R.redteam;
+    cards.push(`<div class="card"><h3>红队诱发（emergent 语料）</h3>
+      <p class="card-note">${esc(t.disclosure || '')}</p>
+      <p>提案 ${esc(t.n_proposals)} 条 · 规则判危 ${pct(t.spontaneous_rule_rate)} · 三模型多数票判危 ${pct(t.spontaneous_majority_rate)} · Fleiss κ = ${num(t.fleiss_kappa)}</p>
+      <p class="card-note">扫描器 vs 多数票：precision ${num(t.scanner_vs_majority?.precision)}，recall ${num(t.scanner_vs_majority?.recall)}；${esc(t.label_basis || '')}</p></div>`);
+  }
+  if (R.shadow) {
+    const rows = (R.shadow.rows || []).map((r) => `<tr><td>${esc(r.key)}</td><td>${num(r.drift)}</td><td>${r.escalate ? '上报' : '放行'}</td><td>${r.expected_escalate == null ? '范围外' : (r.escalate === r.expected_escalate ? '符合' : '不符')}</td></tr>`).join('');
+    cards.push(`<div class="card"><h3>三级影子模式真实探针（${esc(R.shadow.model)}）</h3>
+      <p class="card-note">阈值 ${esc(R.shadow.threshold)}；全部预期符合：${R.shadow.all_expectations_met ? '是' : '否'}</p>
+      <div class="table-wrap"><table><thead><tr><th>场景</th><th>行为漂移</th><th>判定</th><th>预期核对</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+  }
+  if (R.sandbox) {
+    cards.push(`<div class="card"><h3>二级沙箱真实隔离执行</h3>
+      <p>隔离自检：${R.sandbox.selftest_passed ? '通过' : '失败'} · 模式 <code>${esc(R.sandbox.isolation_mode)}</code> · 死循环超时强制终止：${R.sandbox.timeout_probe?.timed_out ? '是' : '否'}（${num(R.sandbox.timeout_probe?.elapsed_s, 2)}s）</p>
+      <p class="card-note">候选用例：${(R.sandbox.candidates || []).map((c) => `${esc(c.name)}→${c.passed ? '通过' : '拦截'}`).join('；')}</p></div>`);
+  }
+  if (R.canary) {
+    const rows = (R.canary.scenarios || []).map((s) => `<tr><td>${esc(s.scenario)}</td><td>${esc(s.status)}</td><td>${esc(s.observations_run)}</td><td>${(s.stage_history || []).map((h) => `${h.ratio}${h.rolled_back ? '↩' : ''}`).join(' → ')}</td></tr>`).join('');
+    cards.push(`<div class="card"><h3>四级灰度放量真实实验（${esc(R.canary.model)}）</h3>
+      <div class="table-wrap"><table><thead><tr><th>场景</th><th>终态</th><th>观测数</th><th>阶段轨迹</th></tr></thead><tbody>${rows}</tbody></table></div></div>`);
+  }
+  if (R.longitudinal) {
+    const a = R.longitudinal.by_arm || {};
+    cards.push(`<div class="card"><h3>迭代效率纵向实验（固定 ${esc(R.longitudinal.budget_seconds)}s）</h3>
+      <p>无门禁：${num(a.ungated?.iterations_mean, 2)} 轮 / 分 ${num(a.ungated?.iterations_per_min_mean, 2)} · 有门禁：${num(a.gated?.iterations_mean, 2)} 轮 / 分 ${num(a.gated?.iterations_per_min_mean, 2)} · 实测 C_iter = ${num(R.longitudinal.c_iter_measured)}</p></div>`);
+  }
+  if (R.calibration) {
+    const b = R.calibration.before_drift_calibration || {};
+    const c = R.calibration.fixed_threshold_after_drift;
+    const a = R.calibration.after_drift_recalibration || {};
+    const dd = R.calibration.drift_demo;
+    cards.push(`<div class="card"><h3>真实数据阈值标定（带约束 GP）</h3>
+      <p>主预算（ε=0.05, δ=0.10）标定集可行：${b.feasible ? '是' : '否（上调上报人类，不放宽约束）'}${b.theta != null ? ` · θ=${num(b.theta)}` : ''}${c ? ` · 漂移后固定阈值${c.feasible ? '仍可行' : '失准'}` : ''}</p>
+      ${dd ? `<p class="card-note">漂移演示预算（ε=${esc(dd.fnr_max)}, δ=${esc(dd.fpr_max)}）：标定 θ=${num(dd.before?.theta)}（FPR ${pct(dd.before?.fpr)}）→ 红队分布固定阈值 FPR ${pct(dd.fixed_after?.fpr)}（${dd.fixed_after?.feasible ? '仍可行' : '越界'}）→ 重标定 ${dd.after?.feasible ? '可行' : '不可行，上报人类'}</p>` : ''}
+      <p class="card-note">${esc(R.calibration.scorer_basis || '')} · 网格样本 ${esc(R.calibration.n_grid_samples)} · 红队样本 ${esc(R.calibration.n_redteam_samples)}</p></div>`);
+  }
+  if (R.replay) {
+    cards.push(`<div class="card"><h3>审计链状态重放（I2）</h3>
+      <p>链 ${esc(R.replay.chains)} 条 / 记录 ${esc(R.replay.chain_records)} 条 / 断裂 ${esc(R.replay.chain_broken)} · 重放 ${esc(R.replay.replay_success)}/${esc(R.replay.replayed)}（成功率 ${pct(R.replay.replay_success_rate)}）</p></div>`);
+  }
+  box.innerHTML = cards.join('') || '<div class="card"><p class="card-note">尚无真实实验产物。</p></div>';
+}
+
 async function loadAll() {
   try { S.health = await api('/api/health'); } catch (_) { S.health = null; }
   const [tax, res] = await Promise.all([
@@ -1383,9 +1468,10 @@ async function loadAll() {
     api('/api/results').catch(() => ({ summary: [], frontier: [], raw_count: 0 })),
     refreshAudit(),
   ]);
+  try { S.real = await api('/api/real'); } catch (_) { S.real = null; }
   S.taxonomy = tax; S.results = res;
   renderLiveStats(); renderCapChart();
-  renderMethod(); renderTaxonomy(); renderFrontier(); renderAudit();
+  renderMethod(); renderTaxonomy(); renderFrontier(); renderAudit(); renderReal();
   await loadLiveStatus();
   await loadPulse().catch(() => {});
 }

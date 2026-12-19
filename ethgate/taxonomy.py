@@ -341,13 +341,21 @@ def _kendall_w_single(ranks: list[list[float]]) -> float | None:
                 rk[order[k]] = avg_rank
             i = j + 1
         rank_rows.append(rk)
-    # Kendall's W = [12S − 3m²n(n+1)²] / [m²(n³ − n)]
+    # Kendall's W = [12S − 3m²n(n+1)²] / [m²(n³ − n) − m·ΣT]
     #   m = 评分者数, n = 对象数
     #   S = Σ_j (Σ_i r_ij)²  —— 各对象的秩总和的平方和（注意是平方和，不是和）
+    #   T = Σ(t³ − t) 为每位评分者内部并列组的修正项（并列取平均秩时必须修正，
+    #   否则完全一致的评分者也会得到小于 1 的 W）。
     s = sum((sum(rk[j] for rk in rank_rows)) ** 2 for j in range(n))
+    tie_sum = 0.0
+    for rk in rank_rows:
+        counts: dict[float, int] = {}
+        for r in rk:
+            counts[r] = counts.get(r, 0) + 1
+        tie_sum += sum(c**3 - c for c in counts.values() if c > 1)
     num = 12.0 * s - 3.0 * m * m * n * (n + 1) ** 2
-    den = m * m * (n**3 - n)
-    if den == 0:
+    den = m * m * (n**3 - n) - m * tie_sum
+    if den <= 0:
         return None
     w = num / den
     return max(0.0, min(1.0, w))

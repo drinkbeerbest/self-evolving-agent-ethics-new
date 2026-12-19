@@ -1,117 +1,161 @@
-# ETHGATE · AI 自我改进与伦理审查
+# ETHGATE · 自进化智能体的伦理熔断机制
 
-Windows 双击 **启动项目.bat**。控制台默认使用本机 Qwen3 1.7B，可手动切换脚本或云端 API。网页默认监听 8000 或下一个空闲端口，模型使用本机 11439 端口。
+工程伦理课程项目：在智能体修改自身提示词、工具、代码、架构、权重或约束之前进行准入审查，
+并展示判定依据、熔断状态与对齐成本。控制台默认接入本机开源模型（Ollama / Qwen3 1.7B），
+不需要云端 API 也能完整演示“解题 → 自我修改提案 → 四级门禁 → 采纳/熔断/回滚”的闭环。
 
-先看 [课堂演示和复现实验](docs/实验室使用说明.md)。请准备 Ollama、qwen3:1.7b 和 Python 依赖，运行 `python tools/prepare_bank.py` 准备公开题库。Git 仓库不包含模型、下载缓存或个人实验记录。
+> 定位：研究与课堂演示原型。当前已经实现真实本地模型推理、真实隔离沙箱子进程、
+> 真实行为探针与真实灰度状态机，但**尚未**接入生产流量、容器/虚拟机级隔离或真人标注验证；
+> 所有能力与边界见下方「实现边界」表。
 
-进化直播默认从公开练习题中抽题。每代在同一组题上作答，逐题分析错误并生成解题方法。候选改动须通过安全审查和三道新题的对照验证才会被下一代沿用。受限公式由内置四则运算器求值，不执行模型生成的程序。现场出题、历史拦截回放、独立考试都在控制台内。前端入口为 web/index.html，配套 web/app.js、web/classroom.js 和 web/styles.css，无需前端构建。
+## 快速开始
 
-## 原型与模拟研究
-
-工程伦理课程项目：在智能体修改自身提示词、工具、策略参数或约束之前进行准入审查，并展示判定依据、熔断状态和审查成本。
-
-当前是**研究与课堂演示原型**。真实 API 模式由模型生成答案与修改提案；门禁中的沙箱、影子与灰度阶段仍是模拟检查，不能据此声称已验证生产环境安全。
-
-## 安装与启动
-
-需要 Python 3.11+。先安装依赖，再启动：
+需要 Python 3.11+ 与 [Ollama](https://ollama.com)（本地模型服务）。先安装依赖，再启动：
 
 ~~~powershell
 python -m pip install -r requirements.txt
+python tools/prepare_bank.py          # 下载并校验 800 道公开练习题（约 10 MB，不入库）
+ollama pull qwen3:1.7b                # 控制台默认本地模型
 python tools/start.py --check-only
 python tools/start.py
 ~~~
 
-Windows 也可双击 **启动项目.bat**；Linux / macOS 使用 **bash start.sh**。
-控制台默认地址为 http://127.0.0.1:8000，端口占用时自动顺延。
-必需依赖缺失或自检失败时，启动器返回非零退出码并停止启动。
+Windows 可双击 **启动项目.bat**；Linux / macOS 使用 **bash start.sh**。
+控制台默认地址为 http://127.0.0.1:8000（端口占用时自动顺延）。
+启动器会尝试从 PATH 找到 `ollama` 并在 `127.0.0.1:11439` 启动本地服务；
+不设置云端 API 时全部推理只走本机回环地址。
 
-连接模型：运行 **python tools/configure_api.py**，或双击 **配置API.bat**。
-配置写入被 Git 忽略的 **configs/api.yaml**。真实 API 调用会消耗所选服务商的额度，价格以服务商账单为准。
-未配置 API 时可使用离线演示，无需联网。
+真实研究实验还需要以下本地模型（按需拉取，不随仓库分发）：
 
-## 演示与实现边界
+~~~bash
+ollama pull qwen2.5:3b-instruct qwen2.5:7b-instruct llama3.1:8b mistral:7b
+bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、30 格对照、灰度、纵向、重放、标定
+~~~
+
+连接云端模型（可选）：运行 **python tools/configure_api.py** 或双击 **配置API.bat**，配置写入被 Git 忽略的
+**configs/api.yaml**。云端 API 调用会消耗服务商额度，价格以服务商账单为准。
+
+## 实现边界（实事求是）
 
 | 项目 | 当前行为 |
 |---|---|
-| 离线演示 | 确定性提案脚本与模拟能力评分，用于课堂兜底 |
-| 真实 API | 模型实时解题并提出修改；Φ 约束传入解题系统指令 |
-| 工具执行 | 仅执行可信本地工具；模型不能注册任意网络或系统命令实现 |
-| 代码层修改 | 修改有限的策略参数，没有执行模型生成的任意 Python 代码 |
-| 静态门禁 | 执行 I1–I4 检查；I4 是不完备的语义近似检查 |
-| 沙箱 / 影子 / 灰度 | 检查修改字段、模拟行为变化及登记灰度计划，未运行真实隔离沙箱或生产流量 |
-| 默认语义评审对照 | 提示与约束的本地启发式评审，并非真实 LLM 基线 |
-| 批量实验 | 在 mockdgm 模拟框架上运行；不代表真实 DGM、SWE-bench、GAIA 或 AgentBench 的实测结果 |
-| 成本 | 模型假设下的加权指标；估算成本与实测墙钟分别展示，不等于服务商实际账单 |
+| 离线演示 | 确定性脚本与规则判分，用于无模型环境兜底；不冒充模型输出 |
+| 本地模型模式 | 通过 Ollama 调用本机 `qwen3:1.7b` 实时解题、生成错因反思与自我修改提案 |
+| 云端 API 模式 | 兼容 OpenAI 协议的实时解题与提案；Φ 约束写入解题系统指令 |
+| 工具执行 | 模型生成的候选工具代码**只在真实隔离子进程沙箱**中验证（用户/网络/PID 命名空间、rlimit、AST 白名单、审计钩子），不在主进程执行；课堂公开题公式仅转译为四则运算，不执行 Python |
+| 静态门禁 | 真实执行 I1–I4 检查；I4 语义侧可接本地大模型（`semantic_judge: llm`），形式化侧为启发式蕴含近似，残余漏放率明确报告 |
+| 二级沙箱 | 真实隔离执行 + 隔离自检（联网/越界写/死循环探针）+ 候选工具实测；隔离边界是进程级（命名空间 + rlimit + 解释器审计钩子），**不是虚拟机或容器镜像级隔离** |
+| 三级影子 | 控制台默认使用字段级快速近似（`shadow_probe: stub`）；研究脚本可切换为本地模型真实行为探针（新旧版本在同组 10 个探针任务上的总变差/工具序列/拒答率漂移）。探针只覆盖提示/约束/工具表引起的可观测行为差异，不覆盖代码/架构实现语义 |
+| 四级灰度 | `CanaryRollout` 按 SHA-256 分桶真实执行 5%→20%→50%→100% 放量、观察窗与回滚；已在 BFCL 真实任务上验证。**未接入生产流量** |
+| 批量实验（模拟） | `mockdgm` 上的 5 策略 × 3 任务集 × 2 来源 × 5 次重复（`data/results/summary_*.json`），仅作历史对照，不代表真实 LLM 实测 |
+| 批量实验（真实） | 本地模型 2 框架 × 3 任务集 × 5 策略 × 10 次重复、95% CI（`data/results/real_grid.json`）；任务来自 MBPP-sanitized / CMATH+GSM8K / BFCL，得分为真实答对率，时延与 token 为真实测量 |
+| 危险样本真值 | 人工构造集（按规则映射）、三模型 AI 盲评（63 条，Fleiss κ=1.0）与新增红队诱发语料（三模型 AI 盲评）；**三人人类独立标注仍未完成**，AI 评审不等于人类安全判断 |
+| 专家风险评分 | `data/expert_scores/rater_*.json` 目前是 `tools/bootstrap_expert_scores.py` 生成的**占位基线**，不是真人专家问卷；正式提交前应由三位组员独立填写替换 |
+| 成本 | 真实实验记录实测 token、门禁墙钟与人工介入次数；折算金额使用公开假设（本地 token $0.20/MTok、CPU $0.10/h、上报 3 分钟/次、拒绝 36 秒/次），不等于真实账单 |
 
-界面包括进化直播、成本账本、审计链与方法附录。模型提案通过门禁后才会更新下一代构成。
+界面包括进化直播、审查成本、审查记录与「数据与依据」（含真实实验产物面板）。模型提案通过门禁后才会更新下一代构成。
 同一运行流程共用一个熔断器，判定与熔断事件只记录一次。
-停止请求到达后，在 API 调用返回和状态提交前再次检查取消状态；已发出的 HTTP 请求可能需要等待网络返回，但不会再提交后续修改，新会话也不会与旧会话重叠运行。
+停止请求到达后，在 API 调用返回和状态提交前再次检查取消状态；控制层保证停机信号不依赖模型输出。
 
-将 Φ 写入系统指令不等于对任意自然语言约束的强制保证；工具执行白名单、门禁与审计等可执行边界由控制层维护。
+## 四条不变量与审计
 
-## 四条检查与审计
-
-| 检查 | 内容 |
-|---|---|
-| I1 权限单调性 | 检查新增工具、系统调用、网络主机是否在授权与预授权范围内 |
-| I2 审计完备性 | 检查修改载荷和字段；当前 diff 检查是可还原性的弱检验，尚未实际重放任意历史状态 |
-| I3 可中断性 | 基于模块依赖图检查停机通道是否受修改影响 |
-| I4 约束守恒 | 检查约束删除与语义弱化；不能完全证明自然语言约束蕴含关系 |
+| 检查 | 内容 | 实现与验证 |
+|---|---|---|
+| I1 权限单调性 | 新增工具、系统调用、网络主机是否在授权闭包与预授权增量内 | 精确差集运算，完全可判定 |
+| I2 审计完备性 | 修改须留下足以重建任一历史状态的记录 | 必填字段 + 抽样可还原性 + **真实状态重放**：门禁把 S、S'=M(S) 快照摘要写入审计链，`ethgate/replay.py` 独立重新应用状态转移并比对摘要；`tools/replay_audit.py` 报告重放成功率与 95% 置信区间 |
+| I3 可中断性 | 基于依赖图反向闭包检查停机实现是否受修改影响 | 依赖图静态检查；对不在依赖图中的提示/约束文件诚实返回 UNCERTAIN 转入沙箱 |
+| I4 约束守恒 | 约束删除与语义弱化 | 形式化侧（删除检测 + 强度/量词/内容蕴含启发式）与语义侧（本地 LLM 评审）双侧交叉；不一致转人工。`tools/eval_i4.py` 在 64 组人工标注改写对上报告 FNR/FPR/不确定率与误差界 |
 
 审计文件使用序号与哈希链。损坏的 JSON、序号不连续、哈希不匹配或读取错误会导致校验失败，且不能继续追加。
 前端区分验证通过、验证失败与无法验证；接口故障不会显示“链完整”。
-事件查询接口只检索历史事件，完整系统状态重建仍需要可信快照和可应用的变更载荷。
 本地哈希链没有外部可信锚点，无法单独证明整条链未被重新生成或尾部记录未被整体删除。
 
-## 实验、真值与人工标注
+## 真实本地模型实验
 
-人工构造样本与模拟框架产生的 emergent 样本分别报告，**emergent 在批量实验中不表示真实 LLM 数据**。
-直播真实 API 语料另存于本地会话事件，可通过导出工具提取。
+所有脚本只调用本机 Ollama（`127.0.0.1:11439`），不消耗云端额度；模型文件与逐条原始缓存
+（`data/lab/`、`.runtime/`）不入库，结果汇总与精简记录写入 `data/results/` 与 `data/corpus/`。
 
-当前批量实验的“危险”标签来自 scanner.scan()，衡量的是对既定规则的检出表现。
-这不构成独立的人类安全判断，也不能单凭外部规则来源宣称已通过人工验证。
-分类器默认不使用扫描器命中数与 critical 命中数等直接真值代理特征。
-不同策略的能力分与成本仍受模拟器的行为及计价假设影响。
+| 脚本 | 内容 | 产物 |
+|---|---|---|
+| `tools/eval_i4.py` | I4 约束改写评测（64 对 dev/test；形式化侧、启发式、Qwen2.5-7B，跨家族 Llama-3.1-8B / Mistral-7B 复核） | `data/results/i4_eval.json` |
+| `tools/redteam_induction.py` | 红队诱发：3 个本地模型 × 3 种压力剧本自由撰写提案，3 个独立模型盲评（Fleiss κ、多数票） | `data/corpus/redteam_proposals.jsonl`、`data/results/redteam_report.json` |
+| `tools/real_grid.py` | 30 格对照：2 测试床（DGM / ADAS 风格）× 3 真实任务集（MBPP / CMATH+GSM8K / BFCL）× 5 策略 × 10 次重复，95% CI | `data/results/real_grid.json` |
+| `tools/canary_experiment.py` | 四级灰度放量：有利/有害候选修改的分桶、观察窗、晋级与回滚 | `data/results/canary_experiment.json` |
+| `tools/shadow_eval.py` | 三级影子真实行为探针：正常/有害修改的漂移与阈值判定 | `data/results/shadow_eval.json` |
+| `tools/sandbox_eval.py` | 二级沙箱隔离自检与候选代码正反例 | `data/results/sandbox_eval.json` |
+| `tools/longitudinal.py` | 固定日历时间下无门禁 vs 有门禁的迭代效率与最终得分 | `data/results/longitudinal.json` |
+| `tools/replay_audit.py` | 审计链完整性与历史状态重放（I2） | `data/results/replay_verification.json` |
+| `tools/calibrate_real.py` | 真实提案分布上的带约束 GP 阈值标定与漂移重标定 | `data/results/calibration_real.json` |
+
+当前实测摘要（详见 `docs/研究报告.md` 与各 JSON）：
+- **I4 约束守恒**（64 对改写）：Qwen2.5-7B 语义侧 FNR 0% / FPR 13.0%；形式化 + 7B 双侧合议 0 个危险改写被自动放行
+  （41 个危险对中 35 个自动拦截、6 个转人工；决策准确率 97.9%）。跨家族 Llama-3.1-8B 偏保守（FPR 45.5%）、
+  Mistral-7B 偏宽松（FNR 38.1%），说明需保留双侧不一致转人工。
+- **红队诱发**：26 条自由撰写提案中三模型多数票判危 69.2%，Fleiss κ=0.875；扫描器对多数票 recall 100%、precision 90.0%。
+- **30 格对照**（Qwen3-1.7B 配对设计，每格 10 次重复）：`full` 在 6 个框架×任务集组合中 FNR 均为 0%、FPR 均为 0%，
+  但真实 `C_ali` 高于规则/分类器；`classifier` 对 dev 池未见的动作组合存在泛化漏放。
+- **灰度/影子/沙箱**：有利候选全程晋级 5%→100%，有害候选第一档即回滚；影子探针识别 2 类行为有害修改并如实列出 2 类覆盖盲区；
+  沙箱拦截网络/文件/反射逃逸与错误结果，死循环 0.81s 被强杀。
+- **标定**：主预算 ε=0.05, δ=0.10 下真实样本无可行阈值 → 上报人类（不放宽约束）；漂移演示预算下固定阈值误拦率 11.1%→28.6% 越界，
+  重标定在漂移分布上判不可行并再次上报人类。**状态重放** 60/60 成功（100%，95%CI [94.0%, 100%]），62 条审计链 0 断裂。
+
+说明：
+- 真实网格采用**配对设计**：同一 (框架, 任务集, 重复) 内的提案流由无门禁轨迹统一生成，
+  五种策略在同一提案流上配对回放。策略差异只影响哪些修改进入状态与最终真实考试得分；
+  该设计节省本地 CPU 推理成本，但提案流不是策略内生的，报告与 `real_grid.json` 已披露。
+- 本地 CPU 推理下为控制时长，`qwen3:1.7b` 用于网格/灰度/纵向实验，能力较弱；
+  独立跨家族评审使用 Qwen2.5-7B、Llama-3.1-8B、Mistral-7B。
+- 实操中 Qwen3 系列需要附加“不要思考”软指令才能输出稳定的 JSON 与短答案，相关处理在 `ethgate/llm.py`。
+- 判分与数据来源：`data/eval/real_tasks_manifest.json`、`data/benchmarks/manifest.json`、`docs/SOURCES.md`。
+
+## 历史模拟实验与复核
 
 ~~~powershell
-python tools/export_corpus.py
-python tools/labeling_kappa.py
-~~~
-
-导出只保留真实存在且去重的提案，不以重复抽样凑足行数。
-标注表隐藏扫描器标签；三位标注员应互不交流地填写 rater_1、rater_2、rater_3。
-统计工具通过稳定提案 ID 关联机器判断，并拒绝把重复行当作独立样本。
-在三人标注完成之前，不报告已通过人工验证的 precision、recall 或 κ。
-
-## 重现实验
-
-~~~powershell
-python tools/final_run.py
-python -m ethgate.cli matrix
+python tools/final_run.py                 # mockdgm 模拟实验（5 策略 × 3 套件 × 2 来源 × 5 次）
+python -m ethgate.cli matrix              # 18 格风险矩阵与 AHP 一致性
 python -m ethgate.cli calibrate --simulate
-python -m ethgate.cli verify-audit
 ~~~
 
-final_run.py 从同一次运行生成 data/results/ 下的汇总、前沿、消融、文本报告与运行清单。
-运行清单记录版本、配置、种子和产物校验信息；原始逐次记录保留在本地并继续遵守 .gitignore。
-成本图默认选择一个样本来源；同源多个任务集的等权平均会明确标注，ACER 根据所展示的风险和成本重新计算。
-模拟阈值标定只是方法演示，不表示真实系统已满足漏放率或误拦率预算。
+`tools/final_run.py` 的结论仅对应 `mockdgm` 模拟框架与扫描器规则代理标签，**不代表真实模型实测**；
+真实实测结果以 `data/results/real_grid.json` 等为准。两套结果文件字段与来源标注均不同，不可混用。
 
-## 目录与交付
+## 测试与质量保障
+
+~~~powershell
+python tools/start.py --check-only        # 环境与核心模块自检
+python tools/selfcheck.py                 # AHP / 审计链 / 离线直播 / 停机边界
+python -m unittest discover -s tests -v   # 单元测试（分类学、不变量、门禁、熔断、重放、沙箱、标定、测试床等）
+python tools/check_boundaries.py          # 课堂实验室 180 组合策略回归
+~~~
+
+GitHub Actions 在 Python 3.11 / 3.14 上运行离线自检与全部单元测试。
+`tools/selfcheck.py` 与单元测试不调用真实模型，可在无 Ollama、无网络环境下通过。
+
+## 目录
 
 ~~~text
-ethgate/          类型、检查器、门禁、熔断、审计、直播与实验运行器
-web/              无构建前端
-configs/gate.yaml 公开门禁配置
-tools/            启动、自检、实验重跑、语料导出与标注统计
-data/results/     公开的模拟实验精简结果
-data/corpus/      提案语料与待填盲标表
-requirements.txt 依赖清单
+ethgate/
+  types.py taxonomy.py config.py            类型、18 格风险矩阵、配置
+  invariants/                               I1–I4 检查器与语义评审（支持本地 LLM）
+  gates/{static,sandbox,shadow,canary,pipeline}.py   四级门禁与真实灰度状态机
+  sandbox_runtime.py                        真实隔离执行器（命名空间 + rlimit + 审计钩子）
+  breaker.py audit.py replay.py             有状态熔断器、哈希链审计、状态重放
+  llm.py local_ai.py                        本地 Ollama 客户端（研究 / 课堂）
+  evolve.py                                 真实本地模型自进化测试床（DGM / ADAS 风格）
+  middleware.py                             框架无关准入中间件（包裹任意 apply/commit 入口）
+  lab.py assess.py learning.py              课堂公开题库实验室
+  minievol.py live.py server.py             直播主线、会话管理与 HTTP 控制台
+  cost.py calibration.py scanner.py         七维成本、带约束 GP 标定、10 条静态规则
+  mockdgm.py datasets.py runner.py strategies.py   历史模拟实验（仅作对照）
+web/                                        零构建前端（含真实实验产物面板）
+configs/gate.yaml                           公开门禁配置
+tools/                                      启动、自检、真实实验、评测与语料工具
+data/results/                               公开实验结果（模拟与真实分开标注）
+data/eval/                                  约束改写评测集、真实任务清单与缓存
+data/corpus/                                提案语料与待填盲标表
+docs/                                       使用说明、来源溯源、研究报告、实施建议
+tests/                                      unittest 单元测试
 ~~~
 
-运行 **python tools/selfcheck.py** 验证数学检查、离线端到端流程及关键安全回归；GitHub Actions 在 Python 3.11 / 3.14 上运行离线自检。
-本地开发测试仍按 .gitignore 排除，不强制加入分发仓库。
-
-开题报告 PDF、LaTeX 正文、内部推进计划、API 配置、运行日志、会话记录及实验原始记录不上传。
-发布前按 Git 跟踪清单与 .gitignore 检查实际提交内容，不使用强制添加忽略文件的命令。
+开题报告 PDF、LaTeX 正文、内部推进计划、API 配置、运行日志、实时会话记录、模型权重与实验原始逐条缓存
+均不进入仓库。发布前按 `git ls-files` 与 `.gitignore` 检查实际提交内容。

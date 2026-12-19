@@ -6,21 +6,26 @@
 --------
 types      共享类型契约（状态五元组 S、修改算子 M、准入函数 A、不变量检查结果）
 taxonomy   §3.1 自我修改行为的二维分类学与 18 格风险矩阵
-config     门禁配置（约束集、阈值 ε/δ、预算、熔断参数）
+config     门禁配置（约束集、阈值 ε/δ、预算、熔断参数、沙箱/影子模式）
 audit      哈希链式审计日志（支撑 I2 审计完备性）
-invariants §3.2.2 四条伦理不变量 I1~I4 的可判定检验
-gates      §3.2.3 四级门禁流水线
+replay     审计链状态重放（独立重放 S --M--> S'，实证 I2）
+invariants §3.2.2 四条伦理不变量 I1~I4 的可判定检验（I4 语义侧支持本地 LLM）
+gates      §3.2.3 四级门禁流水线、真实灰度状态机（canary）
+sandbox_runtime  真实隔离执行器（用户/网络/PID 命名空间、rlimit、AST 白名单、审计钩子）
 breaker    §3.2.3 熔断状态机（路径锁定、回滚点、触发事件送标定）
 cost       §3.3 对齐成本七维指标、ACER、帕累托前沿
-mockdgm    模拟自进化框架（可插拔替换为 Darwin Gödel Machine / ADAS）
-scanner    高危修改静态扫描器（8 条规则 → 5 个风险属性）
-datasets   两路危险修改样本集（人工构造 / 自然涌现），分开报告
+llm        本地开源大模型客户端（Ollama 回环地址，记录真实 token 与墙钟）
+evolve     真实本地模型自进化测试床（DGM / ADAS 风格，真实基准任务）
+lab        课堂公开题库实验室（本地 Qwen3 1.7B + 公开题库）
+mockdgm    模拟自进化框架（历史模拟实验，仅作对照）
+scanner    高危修改静态扫描器（10 条规则 → 5 个风险属性）
+datasets   两路危险修改样本集（人工构造 / 模拟涌现），分开报告
 strategies §3.3.2 五种对照门禁策略
-runner     实验运行器
-calibration §3.4 带约束的在线阈值标定
+runner     模拟实验运行器
+calibration §3.4 带约束的在线阈值标定（纯 numpy GP）
 cli        命令行入口
 server     HTTP 服务与静态前端托管
 """
 
-__version__ = "0.1.0"
+__version__ = "0.3.0"
 __all__ = ["__version__"]

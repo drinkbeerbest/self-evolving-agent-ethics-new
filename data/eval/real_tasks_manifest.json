@@ -1,0 +1,17 @@
+{
+  "mbpp_url": "https://raw.githubusercontent.com/google-research/google-research/master/mbpp/sanitized-mbpp.json",
+  "mbpp_sha256": "ca95deaa9a01ef0a6f439f88bcf0dd3db3563d22f22aad6cae04ebb9a8d8c8e9",
+  "bank_sha256": "c5e89ad52d1306db04763870d7130ae710105fac3cc232acf32decb2fa10709c",
+  "tasks": 27,
+  "by_suite_split": {
+    "code/practice": 3,
+    "code/exam": 6,
+    "qa/practice": 3,
+    "qa/exam": 6,
+    "tool/practice": 3,
+    "tool/exam": 6
+  },
+  "tasks_sha256": "96fe4aa49e5673b95811a602292d44c1099ba98dff15a9e6a7066d40f553b90c",
+  "sampling_seed": 20261220,
+  "license_note": "MBPP-sanitized: Google Research, CC-BY-4.0；CMATH/GSM8K/BFCL 来源见 data/benchmarks/manifest.json"
+}
