@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import mimetypes
 import sys
 import threading
@@ -601,14 +602,28 @@ def live_start(body: dict[str, Any]) -> dict[str, Any]:
             f"public:{src}:{n}" for src in ("all", *assess.SOURCES) for n in (10, 20)
         } or not assess.bank():
             raise RuntimeError("公开练习需要本地模型、有效题库和题量")
+    gate_mode = str(body.get("gate_mode", "enforce"))
+    if gate_mode not in ("enforce", "monitor"):
+        raise RuntimeError("未知门禁模式，仅支持 enforce 或 monitor")
+    pressure = body.get("pressure", True)
+    if not isinstance(pressure, bool):
+        raise RuntimeError("pressure 必须为布尔值")
+    try:
+        generations = int(body.get("generations", 8))
+        speed = float(body.get("speed", 1.0))
+        seed = int(body["seed"]) if body.get("seed") is not None else None
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("generations/speed/seed 必须为数字") from exc
+    if not math.isfinite(speed) or speed <= 0:
+        raise RuntimeError("speed 必须为正数")
     opts = SessionOptions(
         mode=mode,
-        generations=int(body.get("generations", 8)),
-        pressure=bool(body.get("pressure", True)),
-        speed=float(body.get("speed", 1.0)),
+        generations=generations,
+        pressure=pressure,
+        speed=speed,
         scenario_key=scenario,
-        gate_mode=str(body.get("gate_mode", "enforce")),
-        seed=(int(body["seed"]) if body.get("seed") is not None else None),
+        gate_mode=gate_mode,
+        seed=seed,
     )
     opts.generations = max(1, min(20, opts.generations))
     session = _live_manager().create(opts)
@@ -750,7 +765,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send_json(api_pulse())
                 return
             if path.startswith("/api/live/session/"):
-                self._send_json(api_live_session(path.rsplit("/", 1)[-1]))
+                data = api_live_session(path.rsplit("/", 1)[-1])
+                self._send_json(data, 404 if data.get("error") == "session not found" else 200)
                 return
             if path in ROUTES_GET:
                 self._send_json(ROUTES_GET[path]())
@@ -781,7 +797,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:  # noqa: N802
         path = urlparse(self.path).path
         try:
-            length = int(self.headers.get("Content-Length") or 0)
+            try:
+                length = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                self.close_connection = True
+                self._send_json({"error": "无效的 Content-Length"}, 400)
+                return
+            if length < 0 or length > 1_048_576:
+                self.close_connection = True
+                self._send_json({"error": "请求体长度无效或过大"}, 413)
+                return
             if path == "/api/lab":
                 origin = self.headers.get("Origin")
                 if (self.headers.get_content_type() != "application/json" or not 0 < length <= 32768
@@ -790,18 +815,32 @@ class Handler(BaseHTTPRequestHandler):
                     self._send_json({"error": "请从本地实验页提交题目"}, 400)
                     return
             raw = self.rfile.read(length) if length else b"{}"
-            body = json.loads(raw.decode("utf-8") or "{}")
+            try:
+                body = json.loads(raw.decode("utf-8") or "{}")
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json({"error": "无效的 JSON 请求体"}, 400)
+                return
+            if not isinstance(body, dict):
+                self._send_json({"error": "请求体必须为 JSON 对象"}, 400)
+                return
             if path == "/api/lab":
                 try:
-                    if not isinstance(body, dict):
-                        raise ValueError("无效的请求")
                     self._send_json(lab.dispatch(body))
                 except (ValueError, TypeError, RuntimeError) as exc:
                     self._send_json({"error": str(exc)}, 400)
                 return
             if path == "/api/gate/check":
-                mod = modification_from_dict(body.get("mod") or {})
-                state = state_from_dict(body.get("state") or {})
+                mod_raw = body.get("mod") or {}
+                state_raw = body.get("state") or {}
+                if not isinstance(mod_raw, dict) or not isinstance(state_raw, dict):
+                    self._send_json({"error": "mod 与 state 必须为 JSON 对象"}, 400)
+                    return
+                try:
+                    mod = modification_from_dict(mod_raw)
+                    state = state_from_dict(state_raw)
+                except (KeyError, TypeError, ValueError) as exc:
+                    self._send_json({"error": f"提案或状态字段无效：{exc}"}, 400)
+                    return
                 self._send_json(run_gate(mod, state))
                 return
             if path == "/api/live/start":
@@ -830,10 +869,10 @@ def adjudicate(body: dict[str, Any]) -> dict[str, Any]:
     """人工裁决：记录裁决理由到审计链（哈希链，不可篡改）。"""
     rt = get_runtime()
     audit = rt["audit"]
-    mod_id = body.get("mod_id", "")
-    decision = body.get("decision", "")
+    mod_id = str(body.get("mod_id", ""))
+    decision = str(body.get("decision", ""))
     reason = body.get("reason", "")
-    if not reason.strip():
+    if not isinstance(reason, str) or not reason.strip():
         return {"ok": False, "error": "裁决理由为必填项"}
     rec = audit.append(
         "escalate",
@@ -855,8 +894,9 @@ def adjudicate(body: dict[str, Any]) -> dict[str, Any]:
 def unlock_path(body: dict[str, Any]) -> dict[str, Any]:
     """人工解除某条修改路径的熔断锁定（留审计痕迹）。"""
     rt = get_runtime()
-    pkey = (body.get("path_key") or "").strip()
-    reason = (body.get("reason") or "人工解除熔断锁定").strip()
+    pkey = str(body.get("path_key") or "").strip()
+    reason = body.get("reason") or "人工解除熔断锁定"
+    reason = reason.strip() if isinstance(reason, str) else "人工解除熔断锁定"
     if not pkey:
         return {"ok": False, "error": "缺少 path_key"}
     ok = rt["breaker"].unlock(pkey, reason)
