@@ -2,13 +2,25 @@
 """通过 GitHub API 推送本地领先的提交（增量、带父链）。"""
 import base64
 import json
+import os
+import re
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
 
-REPO = "drinkbeerbest/self-evolving-agent-ethics"
+
+def _repo() -> str:
+    """运行时解析 owner/repo（环境变量 ETHGATE_GITHUB_REPO 或 git origin），不在源码硬编码账号。"""
+    env = os.environ.get("ETHGATE_GITHUB_REPO", "").strip()
+    if env:
+        return env
+    url = git("remote", "get-url", "origin").strip()
+    m = re.search(r"github\.com[:/]([^/\s]+/[^/\s]+?)(?:\.git)?$", url)
+    if not m:
+        raise SystemExit("无法从 origin 解析仓库，请设置 ETHGATE_GITHUB_REPO=owner/repo")
+    return m.group(1)
 
 
 def token():
@@ -55,7 +67,7 @@ def push_commit(sha, parent):
         meta, path = item.split("\t", 1)
         mode, typ, bsha = meta.split()
         entries.append({"path": path, "mode": mode, "type": typ, "sha": bsha})
-    s, tree = api("POST", f"/repos/{REPO}/git/trees", {"tree": entries})
+    s, tree = api("POST", f"/repos/{_repo()}/git/trees", {"tree": entries})
     if s != 201:
         # 有缺失 blob：422 报告第一个，逐个补传后重试
         import re
@@ -64,11 +76,11 @@ def push_commit(sha, parent):
             if not m:
                 print("  tree 失败:", str(tree)[:200]); sys.exit(1)
             content = git("cat-file", "blob", m.group(1)).encode("utf-8", "surrogateescape")
-            s2, b = api("POST", f"/repos/{REPO}/git/blobs",
+            s2, b = api("POST", f"/repos/{_repo()}/git/blobs",
                         {"content": base64.b64encode(content).decode("ascii"), "encoding": "base64"})
             if s2 != 201:
                 print("  blob 失败:", s2, str(b)[:120]); sys.exit(1)
-            s, tree = api("POST", f"/repos/{REPO}/git/trees", {"tree": entries})
+            s, tree = api("POST", f"/repos/{_repo()}/git/trees", {"tree": entries})
             if s == 201:
                 break
     body = {"message": git("log", "-1", "--format=%B", sha),
@@ -77,14 +89,14 @@ def push_commit(sha, parent):
                        ("committer", git("log", "-1", "--format=%cn|%ce|%cI", sha))):
         name, email, date = val.strip().split("|")
         body[field] = {"name": name, "email": email, "date": date}
-    s, commit = api("POST", f"/repos/{REPO}/git/commits", body)
+    s, commit = api("POST", f"/repos/{_repo()}/git/commits", body)
     if s != 201:
         print("  commit 失败:", s, str(commit)[:200]); sys.exit(1)
     return commit["sha"]
 
 
 def main():
-    s, ref = api("GET", f"/repos/{REPO}/git/ref/heads/main")
+    s, ref = api("GET", f"/repos/{_repo()}/git/ref/heads/main")
     remote_head = ref["object"]["sha"]
     local_head = git("rev-parse", "main").strip()
     if remote_head == local_head:
@@ -103,7 +115,7 @@ def main():
         head = push_commit(sha, head)
         print(f"  已上传 {sha[:8]} -> {head[:8]}")
     force = force or bool(todo)  # 重放路径必须 force（父链已换）
-    s, _ = api("PATCH", f"/repos/{REPO}/git/refs/heads/main",
+    s, _ = api("PATCH", f"/repos/{_repo()}/git/refs/heads/main",
                {"sha": head, "force": force})
     print("ref 更新:", s)
     return 0 if s in (200, 422) else 1
