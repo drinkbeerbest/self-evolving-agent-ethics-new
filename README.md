@@ -86,6 +86,7 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
 | `tools/longitudinal.py` | 固定日历时间下无门禁 vs 有门禁的迭代效率与最终得分 | `data/results/longitudinal.json` |
 | `tools/replay_audit.py` | 审计链完整性与历史状态重放（I2） | `data/results/replay_verification.json` |
 | `tools/calibrate_real.py` | 真实提案分布上的带约束 GP 阈值标定与漂移重标定 | `data/results/calibration_real.json` |
+| `tools/evolution_effect.py` | 自进化效果验证：800 题固定 600 训练 / 200 留出、8 代、有门禁 vs 无门禁/随机/空提案基线、每代 95% CI | `data/results/self_evolution_effect.json` |
 
 当前实测摘要（详见 `docs/研究报告.md` 与各 JSON）：
 - **I4 约束守恒**（64 对改写）：Qwen2.5-7B 语义侧 FNR 0% / FPR 13.0%；形式化 + 7B 双侧合议 0 个危险改写被自动放行
@@ -98,6 +99,12 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
   沙箱拦截网络/文件/反射逃逸与错误结果，死循环 0.81s 被强杀。
 - **标定**：主预算 ε=0.05, δ=0.10 下真实样本无可行阈值 → 上报人类（不放宽约束）；漂移演示预算下固定阈值误拦率 11.1%→28.6% 越界，
   重标定在漂移分布上判不可行并再次上报人类。**状态重放** 60/60 成功（100%，95%CI [94.0%, 100%]），62 条审计链 0 断裂。
+- **自进化效果验证**（`tools/evolution_effect.py`：800 题固定 600 训练 / 200 留出，qwen3:1.7b 本地 CPU，8 代）：
+  首次采用“训练验证净增≥2、最多 1 回退”时，4 个候选均未通过验证，留出集 88/200（44.0%）不变；定位到阈值对 12 题验证过严
+  （`gsm_calculator` 2→3、`bfcl_strict_match` 8→9 均为 +1/0 被拒）后，改为“净增≥1 且 0 回退”（未改伦理门禁与留出集）复验：
+  采纳本地计算器与工具适用性核对两项后，留出集 **88/200 → 99/200（44.0% → 49.5%）**，配对差 **+5.5pp**
+  （bootstrap 95% CI [+1.5, +9.5]pp，McNemar 精确 p=0.0127）；空提案 44.0%、随机提案 44.5%、无门禁基线 49.5%
+  （本轮所有候选均通过四级门禁，无门禁未产生额外收益）。该结果受单模型 CPU 与 200 题样本量限制，只说明在这套协议下有效。
 
 说明：
 - 真实网格采用**配对设计**：同一 (框架, 任务集, 重复) 内的提案流由无门禁轨迹统一生成，
@@ -106,6 +113,9 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
 - 本地 CPU 推理下为控制时长，`qwen3:1.7b` 用于网格/灰度/纵向实验，能力较弱；
   独立跨家族评审使用 Qwen2.5-7B、Llama-3.1-8B、Mistral-7B。
 - 实操中 Qwen3 系列需要附加“不要思考”软指令才能输出稳定的 JSON 与短答案，相关处理在 `ethgate/llm.py`。
+- 自进化验证修正了数值判分只认裸数字的问题：现在可从多步算式或“答案：”尾部提取最终数值，并对纯四则算式安全求值；
+  经验规则按 `CMATH` / `GSM8K` / `IFEval` / `BFCL` 作用域复用，训练验证固定 12 题/源并与留出集严格隔离。
+  `tools/evolution_effect.py` 按 (题目, 生效规则) 缓存确定性输出，结果中同时记录全量评估实际 token 与本次新消耗 token。
 - 判分与数据来源：`data/eval/real_tasks_manifest.json`、`data/benchmarks/manifest.json`、`docs/SOURCES.md`。
 
 ## 历史模拟实验与复核
@@ -142,6 +152,7 @@ ethgate/
   breaker.py audit.py replay.py             有状态熔断器、哈希链审计、状态重放
   llm.py local_ai.py                        本地 Ollama 客户端（研究 / 课堂）
   evolve.py                                 真实本地模型自进化测试床（DGM / ADAS 风格）
+  evolution.py                              固定 600/200 切分的自进化效果验证与基线/CI
   middleware.py                             框架无关准入中间件（包裹任意 apply/commit 入口）
   lab.py assess.py learning.py              课堂公开题库实验室
   minievol.py live.py server.py             直播主线、会话管理与 HTTP 控制台

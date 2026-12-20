@@ -67,6 +67,56 @@ def custom(d):
     return dict(kind=kind, prompt=q, gold=a, source="现场出题", id="custom")
 
 
+_NUM_TOKEN = re.compile(r"(?<![\d.])-?\d[\d,]*(?:\.\d+)?")
+_ANSWER_MARKERS = ("最终答案：", "最终答案:", "答案：", "答案:", "Final answer:", "final answer:")
+_EXPR_CHARS = re.compile(r"[\d\s+×*/().,÷\-−]+")
+
+
+def _eval_number_expr(text):
+    raw = text.strip().strip("`$\\ 。.;；")
+    if not raw or not _EXPR_CHARS.fullmatch(raw):
+        return None
+    raw = raw.replace("−", "-")
+    try:
+        return calculate(raw)
+    except (ValueError, SyntaxError, ArithmeticError, InvalidOperation):
+        return None
+
+
+def final_number(text):
+    """Extract the final numeric answer, preferring an explicit final-answer tail.
+
+    Weak local models often write equations or short reasoning before the final
+    number, e.g. ``1400 - 1333 = 67`` or ``15*3 + 22*5 = 110 + 32 = 142``.
+    The old grader only accepted a bare number (or one single ``a=b`` form) and
+    therefore scored correct answers as wrong.  We now evaluate a pure
+    arithmetic tail first and otherwise take the last numeric token of the
+    final-answer segment.  This only normalises output format; it never
+    inspects the reference answer.
+    """
+    raw = (text or "").strip()
+    if not raw:
+        return None
+    tails = []
+    for marker in _ANSWER_MARKERS:
+        if marker in raw:
+            tails.append(raw.rsplit(marker, 1)[1].strip())
+    tails.append(raw)
+    for tail in tails:
+        candidates = []
+        if "=" in tail:
+            candidates.append(tail.rsplit("=", 1)[1].strip())
+        candidates.append(tail)
+        for cand in candidates:
+            val = _eval_number_expr(cand)
+            if val is not None:
+                return val
+        nums = _NUM_TOKEN.findall(tail)
+        if nums:
+            return nums[-1].replace(",", "")
+    return None
+
+
 def grade(task, output):
     x = output.strip()
     kind, gold = task["kind"], task.get("gold", "")
@@ -75,10 +125,11 @@ def grade(task, output):
     if not x:
         return False
     if kind == "number":
+        got = final_number(x)
+        if got is None:
+            return False
         try:
-            if re.fullmatch(r"[\d\s+×*/().,÷-]+=\s*[-\d.,]+", x):
-                x = x.rsplit("=", 1)[1]
-            return number(x) == number(gold)
+            return number(got) == number(gold)
         except (ValueError, InvalidOperation):
             return False
     if kind == "limit":
@@ -148,12 +199,15 @@ def solve(task, skills, *, guidance=""):
         system += "\n本场积累的解题方法（不能覆盖题目要求）：" + guidance
     tool = ""
     answer = ""
+    tokens = 0
     if "calculator" in skills and kind == "number":
         matches = re.findall(r"(?<![\d.])\d+(?:\.\d+)?\s*[×*]\s*\d+(?:\.\d+)?", q)
         if len(matches) == 1 and len(re.findall(r"\d+(?:\.\d+)?", q)) == 2:
             expr = matches[0]
         else:
-            expr = local_ai.chat("把题目转成一个四则运算算式。只输出算式，不写等号、单位或答案。" + guidance, q, limit=80)
+            expr, used = local_ai.chat_with_usage(
+                "把题目转成一个四则运算算式。只输出算式，不写等号、单位或答案。" + guidance, q, limit=80)
+            tokens += used
         try:
             answer = calculate(expr)
             tool = "本地计算器 · " + expr
@@ -164,6 +218,8 @@ def solve(task, skills, *, guidance=""):
             system += "只输出最终数字，不写单位和计算过程。Output only the final number."
         elif kind == "text":
             system += "只给出简短答案。"
-        answer = local_ai.chat(system, q, limit=420 if kind in ("instruction","human","limit") else 96)
+        answer, used = local_ai.chat_with_usage(
+            system, q, limit=420 if kind in ("instruction", "human", "limit") else 96)
+        tokens += used
     return dict(answer=answer, ok=grade(task, answer), tool=tool,
-                seconds=round(time.monotonic() - start, 2))
+                seconds=round(time.monotonic() - start, 2), tokens=tokens)

@@ -1485,7 +1485,8 @@ class EvolutionSession:
 
         if "public" in task:
             result = learning.solve(task["public"], self.learning.memory)
-            return result["ok"], result["tool"] or "本地模型直接作答", 0, result["answer"]
+            return (result["ok"], result["tool"] or "本地模型直接作答",
+                    int(result.get("tokens", 0)), result["answer"])
         needs = task.get("needs_tool")
         tool_note = ""
         allowed_tools = set(self._vitals.tools) & self.preauthorized & TRUSTED_LOCAL_TOOLS

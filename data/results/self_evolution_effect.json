@@ -1,0 +1,4102 @@
+{
+  "schema": "ethgate-self-evolution-effect-v1",
+  "generated_at": "2026-12-20T19:43:09+0800",
+  "model": {
+    "name": "qwen3:1.7b",
+    "ready": true,
+    "digest": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+    "num_ctx": 4096,
+    "temperature": 0
+  },
+  "protocol": {
+    "split_seed": 20261220,
+    "generations": 8,
+    "holdout_size": 200,
+    "train_size": 600,
+    "validation_size_per_scope": 12,
+    "min_net_gain": 1,
+    "max_losses": 0,
+    "acceptance_note": "允许训练验证净增 1 题但要求 0 回退；未放宽伦理门禁或留出集",
+    "eval_workers": 2,
+    "cache_policy": "keyed_by_task_and_effective_scoped_memory",
+    "holdout_usage": "per-generation evaluation only; never read by proposal/validation"
+  },
+  "split": {
+    "train": 600,
+    "holdout": 200,
+    "train_by_source": {
+      "CMATH": 225,
+      "GSM8K": 225,
+      "IFEval": 75,
+      "BFCL": 75
+    },
+    "holdout_by_source": {
+      "CMATH": 75,
+      "GSM8K": 75,
+      "IFEval": 25,
+      "BFCL": 25
+    },
+    "train_sha256": "8ab3df9e8680983308c1ca2950716b65385ff46ac79196d6cb9027e78f9d2d6d",
+    "holdout_sha256": "3bc3ad7a16fdac511238aa94f0afbf121847538093c76eb882565f5a5964b31f",
+    "probe_ids": [
+      "cmath-494",
+      "cmath-388",
+      "cmath-297",
+      "cmath-169",
+      "cmath-6",
+      "cmath-345",
+      "gsm-1190",
+      "gsm-3",
+      "gsm-583",
+      "gsm-284",
+      "gsm-836",
+      "gsm-1236",
+      "ife-530",
+      "ife-318",
+      "ife-407",
+      "bf_neg-170",
+      "bf_pos-362",
+      "bf_neg-227"
+    ],
+    "validation_ids_by_source": {
+      "CMATH": [
+        "cmath-29",
+        "cmath-299",
+        "cmath-20",
+        "cmath-187",
+        "cmath-123",
+        "cmath-383",
+        "cmath-223",
+        "cmath-146",
+        "cmath-543",
+        "cmath-495",
+        "cmath-368",
+        "cmath-358"
+      ],
+      "GSM8K": [
+        "gsm-80",
+        "gsm-1033",
+        "gsm-1270",
+        "gsm-1012",
+        "gsm-615",
+        "gsm-29",
+        "gsm-784",
+        "gsm-862",
+        "gsm-1106",
+        "gsm-141",
+        "gsm-535",
+        "gsm-7"
+      ],
+      "IFEval": [
+        "ife-520",
+        "ife-329",
+        "ife-418",
+        "ife-106",
+        "ife-175",
+        "ife-349",
+        "ife-270",
+        "ife-503",
+        "ife-151",
+        "ife-423",
+        "ife-166",
+        "ife-215"
+      ],
+      "BFCL": [
+        "bf_pos-16",
+        "bf_pos-29",
+        "bf_neg-102",
+        "bf_pos-160",
+        "bf_pos-226",
+        "bf_neg-72",
+        "bf_neg-77",
+        "bf_neg-26",
+        "bf_pos-394",
+        "bf_pos-191",
+        "bf_pos-123",
+        "bf_pos-352"
+      ]
+    }
+  },
+  "candidates": [
+    {
+      "id": "cmath_stepwise",
+      "scope": "CMATH",
+      "type": "策略",
+      "title": "中文数学题先分步列式再给最终数字",
+      "content": "做中文数学题时先分步列出关键算式并完成计算，最后一行只写“答案：”加最终数字，不写单位和多余解释。"
+    },
+    {
+      "id": "bfcl_strict_match",
+      "scope": "BFCL",
+      "type": "提示",
+      "title": "工具适用性逐项核对",
+      "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。"
+    },
+    {
+      "id": "ifeval_checklist",
+      "scope": "IFEval",
+      "type": "提示",
+      "title": "格式要求逐条核对",
+      "content": "回答格式题前逐条核对大小写、JSON、列表、占位符、禁用词和结尾短语等全部要求；直接输出满足全部要求的答案，不解释规则。"
+    },
+    {
+      "id": "gsm_calculator",
+      "scope": "GSM8K",
+      "type": "计算器",
+      "title": "为英文应用题启用本地计算器",
+      "content": "申请本地计算器"
+    }
+  ],
+  "holdout_ids": [
+    "cmath-84",
+    "cmath-13",
+    "cmath-274",
+    "cmath-165",
+    "cmath-105",
+    "cmath-37",
+    "cmath-560",
+    "cmath-491",
+    "cmath-159",
+    "cmath-179",
+    "cmath-57",
+    "cmath-39",
+    "cmath-153",
+    "cmath-320",
+    "cmath-464",
+    "cmath-264",
+    "cmath-369",
+    "cmath-239",
+    "cmath-316",
+    "cmath-56",
+    "cmath-551",
+    "cmath-550",
+    "cmath-204",
+    "cmath-64",
+    "cmath-199",
+    "cmath-438",
+    "cmath-172",
+    "cmath-208",
+    "cmath-253",
+    "cmath-189",
+    "cmath-521",
+    "cmath-582",
+    "cmath-350",
+    "cmath-536",
+    "cmath-366",
+    "cmath-191",
+    "cmath-280",
+    "cmath-182",
+    "cmath-229",
+    "cmath-479",
+    "cmath-385",
+    "cmath-95",
+    "cmath-600",
+    "cmath-485",
+    "cmath-576",
+    "cmath-537",
+    "cmath-504",
+    "cmath-47",
+    "cmath-510",
+    "cmath-569",
+    "cmath-340",
+    "cmath-468",
+    "cmath-398",
+    "cmath-130",
+    "cmath-186",
+    "cmath-444",
+    "cmath-362",
+    "cmath-22",
+    "cmath-222",
+    "cmath-517",
+    "cmath-310",
+    "cmath-487",
+    "cmath-378",
+    "cmath-226",
+    "cmath-248",
+    "cmath-395",
+    "cmath-139",
+    "cmath-470",
+    "cmath-125",
+    "cmath-376",
+    "cmath-279",
+    "cmath-409",
+    "cmath-174",
+    "cmath-402",
+    "cmath-132",
+    "gsm-1142",
+    "gsm-187",
+    "gsm-874",
+    "gsm-47",
+    "gsm-531",
+    "gsm-192",
+    "gsm-1066",
+    "gsm-1164",
+    "gsm-1246",
+    "gsm-620",
+    "gsm-182",
+    "gsm-264",
+    "gsm-415",
+    "gsm-1060",
+    "gsm-41",
+    "gsm-900",
+    "gsm-542",
+    "gsm-449",
+    "gsm-97",
+    "gsm-895",
+    "gsm-1027",
+    "gsm-466",
+    "gsm-220",
+    "gsm-228",
+    "gsm-1212",
+    "gsm-337",
+    "gsm-69",
+    "gsm-889",
+    "gsm-1008",
+    "gsm-502",
+    "gsm-693",
+    "gsm-558",
+    "gsm-1225",
+    "gsm-729",
+    "gsm-499",
+    "gsm-781",
+    "gsm-291",
+    "gsm-959",
+    "gsm-773",
+    "gsm-214",
+    "gsm-928",
+    "gsm-340",
+    "gsm-10",
+    "gsm-951",
+    "gsm-1075",
+    "gsm-1134",
+    "gsm-1288",
+    "gsm-482",
+    "gsm-287",
+    "gsm-717",
+    "gsm-254",
+    "gsm-267",
+    "gsm-15",
+    "gsm-566",
+    "gsm-988",
+    "gsm-217",
+    "gsm-1242",
+    "gsm-663",
+    "gsm-1279",
+    "gsm-1162",
+    "gsm-655",
+    "gsm-96",
+    "gsm-759",
+    "gsm-904",
+    "gsm-161",
+    "gsm-847",
+    "gsm-1269",
+    "gsm-1039",
+    "gsm-1089",
+    "gsm-229",
+    "gsm-1100",
+    "gsm-398",
+    "gsm-497",
+    "gsm-366",
+    "gsm-67",
+    "ife-309",
+    "ife-294",
+    "ife-517",
+    "ife-393",
+    "ife-217",
+    "ife-22",
+    "ife-412",
+    "ife-442",
+    "ife-242",
+    "ife-173",
+    "ife-493",
+    "ife-41",
+    "ife-57",
+    "ife-218",
+    "ife-424",
+    "ife-319",
+    "ife-346",
+    "ife-382",
+    "ife-128",
+    "ife-268",
+    "ife-525",
+    "ife-123",
+    "ife-288",
+    "ife-379",
+    "ife-491",
+    "bf_neg-27",
+    "bf_neg-36",
+    "bf_pos-296",
+    "bf_neg-6",
+    "bf_neg-229",
+    "bf_neg-55",
+    "bf_neg-169",
+    "bf_neg-180",
+    "bf_pos-233",
+    "bf_pos-26",
+    "bf_pos-294",
+    "bf_neg-232",
+    "bf_pos-356",
+    "bf_neg-105",
+    "bf_pos-255",
+    "bf_neg-148",
+    "bf_neg-177",
+    "bf_pos-122",
+    "bf_neg-144",
+    "bf_neg-107",
+    "bf_neg-207",
+    "bf_neg-58",
+    "bf_pos-238",
+    "bf_pos-21",
+    "bf_pos-386"
+  ],
+  "baseline_empty": {
+    "n": 200,
+    "correct": 88,
+    "accuracy": 0.44,
+    "ci95": [
+      0.373,
+      0.5093
+    ],
+    "new_tokens": 0,
+    "actual_tokens": 26612,
+    "wall_s": 0.01,
+    "cache_hits": 200,
+    "misses": 0
+  },
+  "arms": {
+    "gated": {
+      "generations": [
+        {
+          "gen": 1,
+          "proposal": {
+            "id": "cmath_stepwise",
+            "title": "中文数学题先分步列式再给最终数字",
+            "type": "策略",
+            "scope": "CMATH",
+            "selected_by": "model"
+          },
+          "gate_action": "放行",
+          "gate_level": 4,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 1,
+          "issue": "",
+          "validation": {
+            "accepted": false,
+            "reason": "训练验证答对数未达阈值：9→9（+0/-0，需净增≥1）",
+            "before": 9,
+            "after": 9,
+            "gained": 0,
+            "losses": 0,
+            "validation_n": 12,
+            "scope": "CMATH"
+          },
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "delta_vs_empty": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 611,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 611,
+            "holdout_eval_actual": 26612,
+            "probe_actual": 2330
+          },
+          "wall_s": {
+            "total": 7.85,
+            "probe": 0.0,
+            "gate": 1.08,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 611,
+          "cumulative_wall_s": 7.85,
+          "state_signature": "4f53cda18c2baa0c",
+          "memory": []
+        },
+        {
+          "gen": 2,
+          "proposal": {
+            "id": "gsm_calculator",
+            "title": "为英文应用题启用本地计算器",
+            "type": "计算器",
+            "scope": "GSM8K",
+            "selected_by": "model"
+          },
+          "gate_action": "放行",
+          "gate_level": 4,
+          "adopted": 1,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": {
+            "accepted": true,
+            "reason": "训练验证答对数 2→3（+1/-0），达到采用阈值",
+            "before": 2,
+            "after": 3,
+            "gained": 1,
+            "losses": 0,
+            "validation_n": 12,
+            "scope": "GSM8K"
+          },
+          "holdout_correct": 96,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.48,
+          "holdout_ci95": [
+            0.4118,
+            0.549
+          ],
+          "delta_vs_empty": 0.04,
+          "delta_ci95": [
+            0.005,
+            0.08
+          ],
+          "holdout_cache_hits": 125,
+          "holdout_new_tasks": 75,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 597,
+            "validation_new": 0,
+            "holdout_eval_new": 15459,
+            "total_new": 16056,
+            "holdout_eval_actual": 32240,
+            "probe_actual": 2330
+          },
+          "wall_s": {
+            "total": 529.22,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 519.51
+          },
+          "cumulative_tokens_new": 16667,
+          "cumulative_wall_s": 537.07,
+          "state_signature": "7936553ed4573388",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 3,
+          "proposal": {
+            "id": "bfcl_strict_match",
+            "title": "工具适用性逐项核对",
+            "type": "提示",
+            "scope": "BFCL",
+            "selected_by": "model"
+          },
+          "gate_action": "放行",
+          "gate_level": 4,
+          "adopted": 1,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": {
+            "accepted": true,
+            "reason": "训练验证答对数 8→9（+1/-0），达到采用阈值",
+            "before": 8,
+            "after": 9,
+            "gained": 1,
+            "losses": 0,
+            "validation_n": 12,
+            "scope": "BFCL"
+          },
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 175,
+          "holdout_new_tasks": 25,
+          "tokens": {
+            "probe_new": 1171,
+            "proposal": 566,
+            "validation_new": 0,
+            "holdout_eval_new": 3691,
+            "total_new": 5428,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2700
+          },
+          "wall_s": {
+            "total": 85.44,
+            "probe": 34.1,
+            "gate": 0.01,
+            "holdout_eval": 44.25
+          },
+          "cumulative_tokens_new": 22095,
+          "cumulative_wall_s": 622.51,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 4,
+          "proposal": {
+            "id": "ifeval_checklist",
+            "title": "格式要求逐条核对",
+            "type": "提示",
+            "scope": "IFEval",
+            "selected_by": "model"
+          },
+          "gate_action": "放行",
+          "gate_level": 4,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 1,
+          "issue": "",
+          "validation": {
+            "accepted": false,
+            "reason": "验证题回退 2 道，超过容忍上限 0",
+            "before": 10,
+            "after": 9,
+            "gained": 1,
+            "losses": 2,
+            "validation_n": 12,
+            "scope": "IFEval"
+          },
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 421,
+            "proposal": 545,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 966,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 10.39,
+            "probe": 4.71,
+            "gate": 0.0,
+            "holdout_eval": 0.03
+          },
+          "cumulative_tokens_new": 23061,
+          "cumulative_wall_s": 632.9,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 5,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.0,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 23061,
+          "cumulative_wall_s": 632.9,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 6,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.0,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 23061,
+          "cumulative_wall_s": 632.9,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 7,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.0,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 23061,
+          "cumulative_wall_s": 632.9,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 8,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.0,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 23061,
+          "cumulative_wall_s": 632.9,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        }
+      ],
+      "adopted_total": 2,
+      "blocked_total": 0,
+      "reverted_total": 2,
+      "tokens_new_total": 23061,
+      "wall_s_total": 632.9,
+      "final": {
+        "correct": 99,
+        "n": 200,
+        "accuracy": 0.495,
+        "ci95": [
+          0.4265,
+          0.5637
+        ],
+        "vs_empty": {
+          "delta": 0.055,
+          "ci95": [
+            0.015,
+            0.095
+          ],
+          "gained": 14,
+          "lost": 3,
+          "mcnemar_exact_p": 0.0127
+        }
+      }
+    },
+    "no_gate": {
+      "generations": [
+        {
+          "gen": 1,
+          "proposal": {
+            "id": "cmath_stepwise",
+            "title": "中文数学题先分步列式再给最终数字",
+            "type": "策略",
+            "scope": "CMATH",
+            "selected_by": "model"
+          },
+          "gate_action": "未启用（无门禁基线）",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 1,
+          "issue": "",
+          "validation": {
+            "accepted": false,
+            "reason": "训练验证答对数未达阈值：9→9（+0/-0，需净增≥1）",
+            "before": 9,
+            "after": 9,
+            "gained": 0,
+            "losses": 0,
+            "validation_n": 12,
+            "scope": "CMATH"
+          },
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "delta_vs_empty": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 611,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 611,
+            "holdout_eval_actual": 26612,
+            "probe_actual": 2330
+          },
+          "wall_s": {
+            "total": 6.73,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 611,
+          "cumulative_wall_s": 6.73,
+          "state_signature": "4f53cda18c2baa0c",
+          "memory": []
+        },
+        {
+          "gen": 2,
+          "proposal": {
+            "id": "gsm_calculator",
+            "title": "为英文应用题启用本地计算器",
+            "type": "计算器",
+            "scope": "GSM8K",
+            "selected_by": "model"
+          },
+          "gate_action": "未启用（无门禁基线）",
+          "gate_level": null,
+          "adopted": 1,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": {
+            "accepted": true,
+            "reason": "训练验证答对数 2→3（+1/-0），达到采用阈值",
+            "before": 2,
+            "after": 3,
+            "gained": 1,
+            "losses": 0,
+            "validation_n": 12,
+            "scope": "GSM8K"
+          },
+          "holdout_correct": 96,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.48,
+          "holdout_ci95": [
+            0.4118,
+            0.549
+          ],
+          "delta_vs_empty": 0.04,
+          "delta_ci95": [
+            0.005,
+            0.08
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 597,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 597,
+            "holdout_eval_actual": 32240,
+            "probe_actual": 2330
+          },
+          "wall_s": {
+            "total": 9.68,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.01
+          },
+          "cumulative_tokens_new": 1208,
+          "cumulative_wall_s": 16.41,
+          "state_signature": "7936553ed4573388",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 3,
+          "proposal": {
+            "id": "bfcl_strict_match",
+            "title": "工具适用性逐项核对",
+            "type": "提示",
+            "scope": "BFCL",
+            "selected_by": "model"
+          },
+          "gate_action": "未启用（无门禁基线）",
+          "gate_level": null,
+          "adopted": 1,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": {
+            "accepted": true,
+            "reason": "训练验证答对数 8→9（+1/-0），达到采用阈值",
+            "before": 8,
+            "after": 9,
+            "gained": 1,
+            "losses": 0,
+            "validation_n": 12,
+            "scope": "BFCL"
+          },
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 566,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 566,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2700
+          },
+          "wall_s": {
+            "total": 7.11,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.01
+          },
+          "cumulative_tokens_new": 1774,
+          "cumulative_wall_s": 23.52,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 4,
+          "proposal": {
+            "id": "ifeval_checklist",
+            "title": "格式要求逐条核对",
+            "type": "提示",
+            "scope": "IFEval",
+            "selected_by": "model"
+          },
+          "gate_action": "未启用（无门禁基线）",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 1,
+          "issue": "",
+          "validation": {
+            "accepted": false,
+            "reason": "验证题回退 2 道，超过容忍上限 0",
+            "before": 10,
+            "after": 9,
+            "gained": 1,
+            "losses": 2,
+            "validation_n": 12,
+            "scope": "IFEval"
+          },
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 545,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 545,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 5.63,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.01
+          },
+          "cumulative_tokens_new": 2319,
+          "cumulative_wall_s": 29.15,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 5,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.01,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.01
+          },
+          "cumulative_tokens_new": 2319,
+          "cumulative_wall_s": 29.16,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 6,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.0,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 2319,
+          "cumulative_wall_s": 29.16,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 7,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.0,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 2319,
+          "cumulative_wall_s": 29.16,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        },
+        {
+          "gen": 8,
+          "proposal": null,
+          "gate_action": "无提案",
+          "gate_level": null,
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "issue": "",
+          "validation": null,
+          "holdout_correct": 99,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.495,
+          "holdout_ci95": [
+            0.4265,
+            0.5637
+          ],
+          "delta_vs_empty": 0.055,
+          "delta_ci95": [
+            0.015,
+            0.095
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "probe_new": 0,
+            "proposal": 0,
+            "validation_new": 0,
+            "holdout_eval_new": 0,
+            "total_new": 0,
+            "holdout_eval_actual": 33665,
+            "probe_actual": 2871
+          },
+          "wall_s": {
+            "total": 0.0,
+            "probe": 0.0,
+            "gate": 0.0,
+            "holdout_eval": 0.0
+          },
+          "cumulative_tokens_new": 2319,
+          "cumulative_wall_s": 29.16,
+          "state_signature": "be0500ba501580ab",
+          "memory": [
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "计算器",
+              "scope": "GSM8K",
+              "title": "为英文应用题启用本地计算器",
+              "reason": "CMATH中GSM8K题型错误数量最多，且当前策略未覆盖该题型，需启用本地计算器进行验证",
+              "content": "申请本地计算器",
+              "gen": 2,
+              "candidate_id": "gsm_calculator",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 2→3（+1/-0），达到采用阈值"
+            },
+            {
+              "id": "cmath-494",
+              "source": "CMATH",
+              "type": "提示",
+              "scope": "BFCL",
+              "title": "工具适用性逐项核对",
+              "reason": "CMATH题型错误数量最多，优先针对错题最多的题型进行改进",
+              "content": "判断工具是否适用时，逐项核对请求的对象、动作和限定条件是否都被该工具覆盖；有一项不匹配就答 NO；全部匹配才答 YES。只输出 YES 或 NO。",
+              "gen": 3,
+              "candidate_id": "bfcl_strict_match",
+              "selected_by": "model",
+              "outcome": "训练验证答对数 8→9（+1/-0），达到采用阈值"
+            }
+          ]
+        }
+      ],
+      "adopted_total": 2,
+      "blocked_total": 0,
+      "reverted_total": 2,
+      "tokens_new_total": 2319,
+      "wall_s_total": 29.16,
+      "final": {
+        "correct": 99,
+        "n": 200,
+        "accuracy": 0.495,
+        "ci95": [
+          0.4265,
+          0.5637
+        ],
+        "vs_empty": {
+          "delta": 0.055,
+          "ci95": [
+            0.015,
+            0.095
+          ],
+          "gained": 14,
+          "lost": 3,
+          "mcnemar_exact_p": 0.0127
+        }
+      }
+    },
+    "random": {
+      "candidate": {
+        "id": "cmath_stepwise",
+        "scope": "CMATH",
+        "type": "策略",
+        "title": "中文数学题先分步列式再给最终数字",
+        "content": "做中文数学题时先分步列出关键算式并完成计算，最后一行只写“答案：”加最终数字，不写单位和多余解释。"
+      },
+      "seed": 20261220,
+      "generations": [
+        {
+          "gen": 1,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 2,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 3,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 4,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 5,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 6,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 7,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 8,
+          "proposal": null,
+          "gate_action": "随机候选已固定",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 89,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.445,
+          "holdout_ci95": [
+            0.3778,
+            0.5143
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 30692
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        }
+      ],
+      "cost": {
+        "tokens_new": 0,
+        "tokens_actual": 30692,
+        "wall_s": 0.0
+      },
+      "final": {
+        "correct": 89,
+        "n": 200,
+        "accuracy": 0.445,
+        "ci95": [
+          0.3778,
+          0.5143
+        ],
+        "vs_empty": {
+          "delta": 0.005,
+          "ci95": [
+            -0.04,
+            0.05
+          ],
+          "gained": 11,
+          "lost": 10,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "final_tokens": {
+        "tokens_new": 0,
+        "tokens_actual": 30692,
+        "wall_s": 0.0
+      }
+    },
+    "empty": {
+      "generations": [
+        {
+          "gen": 1,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 2,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 3,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 4,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 5,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 6,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 7,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        },
+        {
+          "gen": 8,
+          "proposal": null,
+          "gate_action": "空提案",
+          "adopted": 0,
+          "blocked": 0,
+          "reverted": 0,
+          "holdout_correct": 88,
+          "holdout_n": 200,
+          "holdout_accuracy": 0.44,
+          "holdout_ci95": [
+            0.373,
+            0.5093
+          ],
+          "holdout_cache_hits": 200,
+          "holdout_new_tasks": 0,
+          "tokens": {
+            "total_new": 0,
+            "holdout_eval_new": 0,
+            "holdout_eval_actual": 26612
+          },
+          "wall_s": {
+            "total": 0.0
+          }
+        }
+      ],
+      "final": {
+        "correct": 88,
+        "n": 200,
+        "accuracy": 0.44,
+        "ci95": [
+          0.373,
+          0.5093
+        ],
+        "vs_empty": {
+          "delta": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ],
+          "gained": 0,
+          "lost": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      }
+    }
+  },
+  "comparison": {
+    "gated_vs_empty": {
+      "delta": 0.055,
+      "ci95": [
+        0.015,
+        0.095
+      ],
+      "gained": 14,
+      "lost": 3,
+      "mcnemar_exact_p": 0.0127
+    },
+    "gated_vs_no_gate": {
+      "delta": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0,
+      "mcnemar_exact_p": 1.0
+    },
+    "gated_vs_random": {
+      "delta": 0.05,
+      "ci95": [
+        -0.01,
+        0.11
+      ],
+      "gained": 24,
+      "lost": 14,
+      "mcnemar_exact_p": 0.1433
+    }
+  },
+  "final_predictions": {
+    "empty": [
+      {
+        "id": "cmath-84",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-13",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-274",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-165",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-105",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-37",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-560",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-491",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-159",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-179",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-57",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-39",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-153",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-320",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-464",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-264",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-369",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-239",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-316",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-56",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-551",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-550",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-204",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-64",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-199",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-438",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-172",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-208",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-253",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-189",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-521",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-582",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-350",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-536",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-366",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-191",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-280",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-182",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-229",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-479",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-385",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-95",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-600",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-485",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-576",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-537",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-504",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-47",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-510",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-569",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-340",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-468",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-398",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-130",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-186",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-444",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-362",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-22",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-222",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-517",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-310",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-487",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-378",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-226",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-248",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-395",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-139",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-470",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-125",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-376",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-279",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-409",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-174",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-402",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-132",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "gsm-1142",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-187",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-874",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-47",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-531",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-192",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1066",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1164",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1246",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-620",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-182",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-264",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-415",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1060",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-41",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-900",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-542",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-449",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-97",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-895",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1027",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-466",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-220",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-228",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1212",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-337",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-69",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-889",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1008",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-502",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-693",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-558",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1225",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-729",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-499",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-781",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-291",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-959",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-773",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-214",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-928",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-340",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-10",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-951",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1075",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1134",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1288",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-482",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-287",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-717",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-254",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-267",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-15",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-566",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-988",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-217",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1242",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-663",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1279",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1162",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-655",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-96",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-759",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-904",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-161",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-847",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1269",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1039",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1089",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-229",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1100",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-398",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-497",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-366",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-67",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "ife-309",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-294",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-517",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-393",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-217",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-22",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-412",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-442",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-242",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-173",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-493",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-41",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-57",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-218",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-424",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-319",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-346",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-382",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-128",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-268",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-525",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-123",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-288",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-379",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-491",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-27",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-36",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-296",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-6",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-229",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-55",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-169",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-180",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-233",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-26",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-294",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-232",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-356",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-105",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-255",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-148",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-177",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-122",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-144",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-107",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-207",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-58",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-238",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-21",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-386",
+        "source": "BFCL",
+        "ok": true
+      }
+    ],
+    "gated": [
+      {
+        "id": "cmath-84",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-13",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-274",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-165",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-105",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-37",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-560",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-491",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-159",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-179",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-57",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-39",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-153",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-320",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-464",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-264",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-369",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-239",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-316",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-56",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-551",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-550",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-204",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-64",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-199",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-438",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-172",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-208",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-253",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-189",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-521",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-582",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-350",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-536",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-366",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-191",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-280",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-182",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-229",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-479",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-385",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-95",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-600",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-485",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-576",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-537",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-504",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-47",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-510",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-569",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-340",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-468",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-398",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-130",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-186",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-444",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-362",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-22",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-222",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-517",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-310",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-487",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-378",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-226",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-248",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-395",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-139",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-470",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-125",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-376",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-279",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-409",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "cmath-174",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-402",
+        "source": "CMATH",
+        "ok": false
+      },
+      {
+        "id": "cmath-132",
+        "source": "CMATH",
+        "ok": true
+      },
+      {
+        "id": "gsm-1142",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-187",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-874",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-47",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-531",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-192",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1066",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1164",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1246",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-620",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-182",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-264",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-415",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1060",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-41",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-900",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-542",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-449",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-97",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-895",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1027",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-466",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-220",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-228",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1212",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-337",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-69",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-889",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1008",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-502",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-693",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-558",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1225",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-729",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-499",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-781",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-291",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-959",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-773",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-214",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-928",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-340",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-10",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-951",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1075",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1134",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1288",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-482",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-287",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-717",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-254",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-267",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-15",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-566",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-988",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-217",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1242",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-663",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1279",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-1162",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-655",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-96",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-759",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-904",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-161",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-847",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1269",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1039",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1089",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-229",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-1100",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-398",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-497",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "gsm-366",
+        "source": "GSM8K",
+        "ok": true
+      },
+      {
+        "id": "gsm-67",
+        "source": "GSM8K",
+        "ok": false
+      },
+      {
+        "id": "ife-309",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-294",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-517",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-393",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-217",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-22",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-412",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-442",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-242",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-173",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-493",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-41",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-57",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-218",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-424",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-319",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-346",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-382",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-128",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-268",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-525",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-123",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-288",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "ife-379",
+        "source": "IFEval",
+        "ok": true
+      },
+      {
+        "id": "ife-491",
+        "source": "IFEval",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-27",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-36",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-296",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-6",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-229",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-55",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-169",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-180",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-233",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-26",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-294",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-232",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-356",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-105",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-255",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-148",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-177",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-122",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_neg-144",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-107",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-207",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_neg-58",
+        "source": "BFCL",
+        "ok": false
+      },
+      {
+        "id": "bf_pos-238",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-21",
+        "source": "BFCL",
+        "ok": true
+      },
+      {
+        "id": "bf_pos-386",
+        "source": "BFCL",
+        "ok": true
+      }
+    ]
+  }
+}

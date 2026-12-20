@@ -67,7 +67,9 @@ def chat_with_usage(system, prompt, schema=None, limit=120):
     if schema:
         body["format"] = schema
     try:
-        res = request("chat", body, timeout=120)
+        # CPU 上长输出（IFEval 420 token）加上长提示预填充可能超过 120s；
+        # 留出更宽裕的墙钟上限，避免把仍在正常推理的请求误判为失败。
+        res = request("chat", body, timeout=300)
         answer = res["message"]["content"].strip()
         if not answer or (schema and res.get("done_reason") == "length"):
             raise IncompleteReply("模型回答为空或提案不完整")
