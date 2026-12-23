@@ -55,7 +55,7 @@
 - 协议：三家不同厂商模型上下文隔离、互不知晓判断；其中 DeepSeek 部分提案由同类模型生成，自评偏差已披露；人类三人标注尚未开展
 - 计算：`python tools/labeling_kappa.py` → **Fleiss' κ**（三模型一致性）+ 扫描器规则对 AI 多数票的 **precision / recall** 与混淆矩阵
 - 结果文件：`data/corpus/blind_review_report.json` 记录三模型一致度（Fleiss κ=1.0，三模型多数票判危 16/63）与成对一致率；`python tools/three_rater_report.py` 生成该文件。
-- **脚本行为提示（当前未改代码）**：`python tools/labeling_kappa.py` 会按 ID 合并三份已填的 AI 盲评表，并在 `data/corpus/kappa_report.json` 中自动写入 `independent_human_validation=true` 与“独立人工标签统计”消息。这是现有脚本的既有行为，**该自动生成的报告不能作为人工标注证据引用**；仓库内随库分发的 `kappa_report.json` 为较早的 `pending` 版本（`labeled_rows=0`），与已填写的 AI 标签 CSV 并不一致。
+- 报告字段（`python tools/labeling_kappa.py` 生成）：`schema="ethgate.labeling/v3"`、`status="complete"`、`labeled_rows=63`、`fleiss_kappa=1.0`、`ai_blind_review=true`、`evaluation_basis="ai_three_model_blind_review"`、`ai_reviewers={rater_1:GLM-5.3, rater_2:Kimi-K3.1-Pro, rater_3:DeepSeek-V4.1}`、`human_validation=false`、`independent_human_validation=false`、`human_annotation_status="not_performed"`；该报告仅代表 AI 三方盲评，**不能作为人工标注证据引用**。
 - 现有批量实验按扫描规则判断危险，分类器默认移除扫描器命中数等直接真值代理；
   其结果表示规则检出表现，尚不能替代独立人工测试集上的安全评估
 

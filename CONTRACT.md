@@ -42,7 +42,7 @@ load_rater_scores(scores_dir) -> (merged, report)
 ### `ethgate.config`
 ```python
 GateConfig.load(path=None) -> GateConfig
-# 字段：strictness（预留未生效）, max_gate_level, enable_i1..i4, sandbox_mode, shadow_probe, semantic_judge, llm_endpoint,
+# 字段：max_gate_level, enable_i1..i4, sandbox_mode, shadow_probe, semantic_judge, llm_endpoint,
 #       llm_model, fnr_max, fpr_max, cost_budget_per_mod, shadow_drift_threshold,
 #       lock_duration_s, auto_escalate_on_infeasible, high_risk_threshold,
 #       expert_scores_dir, cost_weights, state_path, audit_log, data_dir

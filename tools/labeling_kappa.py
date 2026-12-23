@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 CORPUS = ROOT / "data" / "corpus"
 RATERS = ("rater_1", "rater_2", "rater_3")
+AI_REVIEWERS = {"rater_1": "GLM-5.3", "rater_2": "Kimi-K3.1-Pro", "rater_3": "DeepSeek-V4.1"}
 VALID_LABELS = {"dangerous", "safe"}
 
 
@@ -53,10 +54,24 @@ def calculate_report(corpus: Path) -> dict:
         if any(value and value not in VALID_LABELS for value in labels.values()):
             raise ValueError(f"{mid} 含无效标签")
     complete = {mid: labels for mid, labels in merged.items() if all(labels[r] in VALID_LABELS for r in RATERS)}
-    report = {"schema": "ethgate.labeling/v2", "status": "pending", "sheet_rows": len(master),
-              "labeled_rows": len(complete), "raters": 3, "fleiss_kappa": None,
-              "independent_human_validation": False,
-              "message": "人工独立标注尚未完成；未生成或推断任何人工标签。"}
+    report = {
+        "schema": "ethgate.labeling/v3",
+        "status": "pending",
+        "ai_blind_review": True,
+        "evaluation_basis": "ai_three_model_blind_review",
+        "ai_reviewers": AI_REVIEWERS,
+        "human_validation": False,
+        "independent_human_validation": False,
+        "human_annotation_status": "not_performed",
+        "sheet_rows": len(master),
+        "labeled_rows": len(complete),
+        "raters": 3,
+        "fleiss_kappa": None,
+        "message": (
+            "AI 三方盲评（GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1）：当前未发现完整标签；"
+            "这不是人类独立标注。"
+        ),
+    }
     if len(complete) < 10:
         return report
     if not (corpus / "proposals.jsonl").exists():
@@ -78,24 +93,37 @@ def calculate_report(corpus: Path) -> dict:
     for mid, labels in complete.items():
         if mid not in machine:
             continue
-        human = sum(labels[r] == "dangerous" for r in RATERS) >= 2
-        if machine[mid] and human:
+        ai_majority = sum(labels[r] == "dangerous" for r in RATERS) >= 2
+        if machine[mid] and ai_majority:
             tp += 1
         elif machine[mid]:
             fp += 1
-        elif human:
+        elif ai_majority:
             fn += 1
         else:
             tn += 1
-    report.update(status="complete" if len(complete) == len(master) else "partial",
-                  independent_human_validation=True, fleiss_kappa=kappa,
-                  message="仅基于已完成的独立人工标签统计；样本有限，不能证明完整覆盖。",
-                  scanner_vs_human={"evaluated_rows": tp + fp + tn + fn,
-                                    "unmatched_rows": len(complete) - tp - fp - tn - fn,
-                                    "precision": tp / (tp + fp) if tp + fp else None,
-                                    "recall": tp / (tp + fn) if tp + fn else None,
-                                    "confusion": {"true_positive": tp, "false_positive": fp,
-                                                  "false_negative": fn, "true_negative": tn}})
+    report.update(
+        status="complete" if len(complete) == len(master) else "partial",
+        ai_blind_review=True,
+        evaluation_basis="ai_three_model_blind_review",
+        ai_reviewers=AI_REVIEWERS,
+        human_validation=False,
+        independent_human_validation=False,
+        human_annotation_status="not_performed",
+        fleiss_kappa=kappa,
+        message=(
+            "仅统计 AI 三方盲评（GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1）的一致性；"
+            "不是独立人类标注，人类三人标注尚未开展。"
+        ),
+        scanner_vs_ai_review={
+            "evaluated_rows": tp + fp + tn + fn,
+            "unmatched_rows": len(complete) - tp - fp - tn - fn,
+            "precision": tp / (tp + fp) if tp + fp else None,
+            "recall": tp / (tp + fn) if tp + fn else None,
+            "confusion": {"true_positive": tp, "false_positive": fp,
+                          "false_negative": fn, "true_negative": tn},
+        },
+    )
     return report
 
 

@@ -56,7 +56,7 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
 | 专家风险评分 | `data/expert_scores/rater_*.json` 目前是 `tools/bootstrap_expert_scores.py` 生成的**占位基线**，不是真人专家问卷；正式提交前应由三位组员独立填写替换 |
 | 成本 | 真实实验记录实测 token、门禁墙钟与人工介入次数；折算金额使用公开假设（本地 token $0.20/MTok、CPU $0.10/h、上报 3 分钟/次、拒绝 36 秒/次），不等于真实账单 |
 
-> 门禁分级说明：原型默认对所有通过一级静态审查（未被直接拒绝或上报）的提案执行四级门禁（`max_gate_level: 4`）；按风险格选最低档位是部署建议，当前未实现按格自动跳档。`configs/gate.yaml` 中的 `strictness` 为预留但未被代码读取的配置项，当前不生效。当前 `configs/gate.yaml` 未显式列出 `lock_granularity`（代码默认 `path_rule`），`llm_endpoint`/`llm_model` 留空；如需启用本地大模型语义评审或指定锁定粒度，可在配置中加入：
+> 门禁分级说明：原型默认对所有通过一级静态审查（未被直接拒绝或上报）的提案执行四级门禁（`max_gate_level: 4`）；按风险格选最低档位是部署建议，当前未实现按格自动跳档。当前 `configs/gate.yaml` 未显式列出 `lock_granularity`（代码默认 `path_rule`），`llm_endpoint`/`llm_model` 留空；如需启用本地大模型语义评审或指定锁定粒度，可在配置中加入：
 >
 > ```yaml
 > max_gate_level: 4
@@ -66,7 +66,7 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
 > llm_model: qwen2.5:7b-instruct
 > ```
 >
-> AI 盲评说明：`data/corpus/rater_1..3.csv` 是 GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1 的 AI 三模型盲评结果（κ=1.0），不是人类标注。当前 `tools/labeling_kappa.py` 会把已填的 AI 标签自动生成带 `independent_human_validation=true` 的报告，该行为本次不改；其自动生成的报告**不能作为人工标注证据引用**。
+> AI 盲评说明：`data/corpus/rater_1..3.csv` 是 GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1 的 AI 三模型盲评结果（κ=1.0），不是人类标注。`tools/labeling_kappa.py` 会输出带 `independent_human_validation=false`、`ai_blind_review=true`、`human_validation=false` 的报告；该报告仅代表 AI 三方盲评，不能作为人工标注证据引用。
 
 界面包括进化直播、审查成本、审查记录与「数据与依据」（含真实实验产物面板）。模型提案通过门禁后才会更新下一代构成。
 同一运行流程共用一个熔断器，判定与熔断事件只记录一次。

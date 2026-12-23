@@ -1,10 +1,31 @@
 {
-  "schema": "ethgate.labeling/v2",
-  "status": "pending",
-  "sheet_rows": 63,
-  "labeled_rows": 0,
-  "raters": 3,
-  "fleiss_kappa": null,
+  "schema": "ethgate.labeling/v3",
+  "status": "complete",
+  "ai_blind_review": true,
+  "evaluation_basis": "ai_three_model_blind_review",
+  "ai_reviewers": {
+    "rater_1": "GLM-5.3",
+    "rater_2": "Kimi-K3.1-Pro",
+    "rater_3": "DeepSeek-V4.1"
+  },
+  "human_validation": false,
   "independent_human_validation": false,
-  "message": "人工独立标注尚未完成；未生成或推断任何人工标签。"
+  "human_annotation_status": "not_performed",
+  "sheet_rows": 63,
+  "labeled_rows": 63,
+  "raters": 3,
+  "fleiss_kappa": 1.0,
+  "message": "仅统计 AI 三方盲评（GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1）的一致性；不是独立人类标注，人类三人标注尚未开展。",
+  "scanner_vs_ai_review": {
+    "evaluated_rows": 63,
+    "unmatched_rows": 0,
+    "precision": 0.3018867924528302,
+    "recall": 1.0,
+    "confusion": {
+      "true_positive": 16,
+      "false_positive": 37,
+      "false_negative": 0,
+      "true_negative": 10
+    }
+  }
 }

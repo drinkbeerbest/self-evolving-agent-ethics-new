@@ -24,8 +24,7 @@ ACTIVE_CONFIG: ContextVar[Any] = ContextVar("ethgate_active_config", default=Non
 class GateConfig:
     """全局门禁配置。"""
 
-    # 运行时
-    strictness: str = "formality"  # formality | full
+    # 运行时：通过一级静态审查（且未被直接拒绝/上报）的提案会执行到该级别上限
     max_gate_level: int = 4
 
     # 不变量开关

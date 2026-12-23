@@ -2,7 +2,8 @@
 # 对应开题报告 §3.2.3（四级门禁）、§3.4（阈值标定）
 
 # runtime
-strictness: formality        # formality | full
+# 通过一级静态审查（且未被直接拒绝/上报）的提案会依次执行到该上限级别；
+# 如需低风险只走一级静态，请在部署层按风险格选择该参数或扩展 GatePipeline 路由。
 max_gate_level: 4
 
 # 四条不变量开关
