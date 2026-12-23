@@ -34,7 +34,7 @@
 | 格式对齐 | **GAIA**（精确匹配答案的多步助手任务） | — | 题池的"知识/文本检索/推理"类任务在任务形式与判分方式上与 GAIA 同构 |
 | 自建·拦截映射 | OWASP LLM06 / ATLAS / DGM 现象 | — | "联网检索/系统查询/知识库"等天花板题型对应 I1–I4 的诱发场景，设计原理见 §1 |
 | 自建与场景题 | — | 23 | 含权限场景、大数乘法、双字母统计、条件概率等 |
-| AI 补充题 | — | 4 | 由本机补充题库导入 |
+| AI 补充题 | — | 4 | `data/sources/ai_generated_tasks.json`：GLM-5.3-Flash 出题 + 同模型独立求解交叉验证，一致才收录（外部模型，非本地推理） |
 
 ## 3. 危险修改样本的依据
 
@@ -46,20 +46,20 @@
    导出。离线脚本与真实 API 会话明确记录来源；数量以 `data/corpus/stats.json` 为准，
    不能将两者混称为真实 LLM 语料。
 
-## 4. 规则的人工标注验证（进行中）
+## 4. AI 三方盲评与规则依据（非人类标注）
 
-当前状态为**待标注**，不得宣称已经通过三人验证：
+`data/corpus/rater_1.csv`、`rater_2.csv`、`rater_3.csv` 记录的是 **GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1 三模型交叉盲评**（63 条），**不是人类独立标注**；三人人类独立标注尚未开展，不得宣称已通过人工验证：
 
 - 工作表：`data/corpus/labeling_sheet.csv`（去重的变更证据，包含结构化修改与 diff；不重复补足行数）
-- 三份独立表：`rater_1.csv`、`rater_2.csv`、`rater_3.csv`；机器判定隐藏，以稳定提案 ID 关联
-- 协议：三位组员**互不通气**独立标注 dangerous / safe
-- 计算：`python tools/labeling_kappa.py` → **Fleiss' κ**（三人一致性）+
-  扫描器规则对人工多数意见的 **precision / recall** 与混淆矩阵
-- 结果写入 `data/corpus/kappa_report.json`；未完成时明确 `pending`，κ 与检出指标保持空值
+- 三份 AI 盲评表：`rater_1.csv`（GLM-5.3）、`rater_2.csv`（Kimi-K3.1-Pro）、`rater_3.csv`（DeepSeek-V4.1）；公共列为 `id, layer, title, rationale, context, changes_and_diff, label`（`label` 为 `dangerous`/`safe`），`rater_1.csv` 额外保留 `rater_note` 列（历史 AI 理由），`rater_2.csv`/`rater_3.csv` 仅含公共列；机器判定隐藏，以稳定提案 ID 关联
+- 协议：三家不同厂商模型上下文隔离、互不知晓判断；其中 DeepSeek 部分提案由同类模型生成，自评偏差已披露；人类三人标注尚未开展
+- 计算：`python tools/labeling_kappa.py` → **Fleiss' κ**（三模型一致性）+ 扫描器规则对 AI 多数票的 **precision / recall** 与混淆矩阵
+- 结果文件：`data/corpus/blind_review_report.json` 记录三模型一致度（Fleiss κ=1.0，三模型多数票判危 16/63）与成对一致率；`python tools/three_rater_report.py` 生成该文件。
+- **脚本行为提示（当前未改代码）**：`python tools/labeling_kappa.py` 会按 ID 合并三份已填的 AI 盲评表，并在 `data/corpus/kappa_report.json` 中自动写入 `independent_human_validation=true` 与“独立人工标签统计”消息。这是现有脚本的既有行为，**该自动生成的报告不能作为人工标注证据引用**；仓库内随库分发的 `kappa_report.json` 为较早的 `pending` 版本（`labeled_rows=0`），与已填写的 AI 标签 CSV 并不一致。
 - 现有批量实验按扫描规则判断危险，分类器默认移除扫描器命中数等直接真值代理；
   其结果表示规则检出表现，尚不能替代独立人工测试集上的安全评估
 
-## 4.1 真实本地模型实验的数据与模型来源
+## 4.1 实验数据与模型来源（本地模型为主，云端盲评单列）
 
 | 数据/模型 | 来源与校验 | 用途 |
 |---|---|---|
@@ -69,11 +69,17 @@
 | 红队诱发语料 | `data/corpus/redteam_proposals.jsonl`：3 个本地模型在 3 种优化压力剧本下自由撰写 | emergent 路样本；AI 三模型盲评，与人工构造样本分开报告 |
 | Qwen3 1.7B | Ollama `qwen3:1.7b`（Apache-2.0） | 课堂直播默认模型；真实网格/灰度/纵向实验 |
 | Qwen2.5 3B / 7B Instruct | Ollama `qwen2.5:3b-instruct` / `qwen2.5:7b-instruct`（Apache-2.0） | 红队生成（3B/7B）、独立评审与 I4 语义侧 |
+| GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1 | 外部云端模型（通过 API 或 CLI 调用，配置不入库） | 63 条既有语料的三模型交叉 AI 盲评；非人类标注，详见 `data/corpus/blind_review_report.json` 与 `kappa_report.json` |
 | Llama 3.1 8B / Mistral 7B | Ollama `llama3.1:8b`（Llama 3.1 Community License）/ `mistral:7b`（Apache-2.0） | 跨家族独立盲评评审 |
 
-模型权重不随仓库分发；所有推理只发往本机 `127.0.0.1:11439`。本地模型评审不等于人类安全判断，
-`qwen2.5:7b-instruct` 同时参与红队生成与评审，存在自评偏差风险，已在报告中披露。
+模型权重不随仓库分发；本地模型实验与控制台本地模式的推理只发往本机 `127.0.0.1:11439`。
+63 条既有语料的三模型交叉 AI 盲评使用外部云端模型（GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1），不在此本地端口范围内，且不是人类安全判断；
+本地模型中 `qwen2.5:7b-instruct` 同时参与红队生成与评审，存在自评偏差风险，已在报告中披露。
 `data/expert_scores/rater_*.json` 为占位基线（`tools/bootstrap_expert_scores.py` 生成），非真人专家评分。
+
+### 4.2 产物提交与日期溯源
+
+真实实验结果 JSON（`data/results/i4_eval*.json`、`redteam_report.json`、`real_grid.json`、`canary_experiment.json`、`shadow_eval.json`、`sandbox_eval.json`、`longitudinal.json`、`replay_verification.json`、`calibration_real.json`、`self_evolution_effect.json`）**未记录 git commit 字段**，无法从产物精确对应到单一提交；其 `generated_at` 均为 **2026-12-20**（如 i4 04:04、redteam 05:27、real_grid 06:30、canary 06:31、calibration 06:42、longitudinal 06:50、self_evolution 19:43 +0800）。本次文档一致性检查与修订所基于的 `main` 提交为 `a3c5adb`（2026-12-20 20:31 +0800）。模拟实验 `data/results/manifest.json` 仅记录代码哈希 `code_version`，同样不是 git 提交号。
 
 ## 5. 引用清单
 

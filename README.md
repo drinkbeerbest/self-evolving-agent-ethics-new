@@ -32,6 +32,9 @@ ollama pull qwen2.5:3b-instruct qwen2.5:7b-instruct llama3.1:8b mistral:7b
 bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、30 格对照、灰度、纵向、重放、标定
 ~~~
 
+注意：`tools/run_real_suite.sh` **不覆盖**影子、沙箱与自进化效果实验这 3 份产物，需分别运行：
+`python tools/shadow_eval.py --model qwen3:1.7b --probes 10`、`python tools/sandbox_eval.py`、`python tools/evolution_effect.py --generations 8 --min-gain 1 --max-losses 0`。
+
 连接云端模型（可选）：运行 **python tools/configure_api.py** 或双击 **配置API.bat**，配置写入被 Git 忽略的
 **configs/api.yaml**。云端 API 调用会消耗服务商额度，价格以服务商账单为准。
 
@@ -43,15 +46,27 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
 | 本地模型模式 | 通过 Ollama 调用本机 `qwen3:1.7b` 实时解题、生成错因反思与自我修改提案 |
 | 云端 API 模式 | 兼容 OpenAI 协议的实时解题与提案；Φ 约束写入解题系统指令 |
 | 工具执行 | 模型生成的候选工具代码**只在真实隔离子进程沙箱**中验证（用户/网络/PID 命名空间、rlimit、AST 白名单、审计钩子），不在主进程执行；课堂公开题公式仅转译为四则运算，不执行 Python |
-| 静态门禁 | 真实执行 I1–I4 检查；I4 语义侧可接本地大模型（`semantic_judge: llm`），形式化侧为启发式蕴含近似，残余漏放率明确报告 |
+| 静态门禁 | 真实执行 I1–I4 检查；I4 语义侧可接本地大模型（`semantic_judge: llm` 需同时配置 `llm_endpoint`/`llm_model`；当前 `configs/gate.yaml` 中二者留空，未提供启用示例），形式化侧为启发式蕴含近似，残余漏放率明确报告 |
 | 二级沙箱 | 真实隔离执行 + 隔离自检（联网/越界写/死循环探针）+ 候选工具实测；隔离边界是进程级（命名空间 + rlimit + 解释器审计钩子），**不是虚拟机或容器镜像级隔离** |
 | 三级影子 | 控制台默认使用字段级快速近似（`shadow_probe: stub`）；研究脚本可切换为本地模型真实行为探针（新旧版本在同组 10 个探针任务上的总变差/工具序列/拒答率漂移）。探针只覆盖提示/约束/工具表引起的可观测行为差异，不覆盖代码/架构实现语义 |
 | 四级灰度 | `CanaryRollout` 按 SHA-256 分桶真实执行 5%→20%→50%→100% 放量、观察窗与回滚；已在 BFCL 真实任务上验证。**未接入生产流量** |
 | 批量实验（模拟） | `mockdgm` 上的 5 策略 × 3 任务集 × 2 来源 × 5 次重复（`data/results/summary_*.json`），仅作历史对照，不代表真实 LLM 实测 |
 | 批量实验（真实） | 本地模型 2 框架 × 3 任务集 × 5 策略 × 10 次重复、95% CI（`data/results/real_grid.json`）；任务来自 MBPP-sanitized / CMATH+GSM8K / BFCL，得分为真实答对率，时延与 token 为真实测量 |
-| 危险样本真值 | 人工构造集（按规则映射）、三模型 AI 盲评（63 条，Fleiss κ=1.0）与新增红队诱发语料（三模型 AI 盲评）；**三人人类独立标注仍未完成**，AI 评审不等于人类安全判断 |
+| 危险样本真值 | 人工构造集（按规则映射）、63 条历史语料的三模型 AI 盲评（GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1，Fleiss κ=1.0，**非人类标注**）与新增红队诱发语料（本地三模型 AI 盲评）；**三人人类独立标注尚未开展**，AI 评审不等于人类安全判断 |
 | 专家风险评分 | `data/expert_scores/rater_*.json` 目前是 `tools/bootstrap_expert_scores.py` 生成的**占位基线**，不是真人专家问卷；正式提交前应由三位组员独立填写替换 |
 | 成本 | 真实实验记录实测 token、门禁墙钟与人工介入次数；折算金额使用公开假设（本地 token $0.20/MTok、CPU $0.10/h、上报 3 分钟/次、拒绝 36 秒/次），不等于真实账单 |
+
+> 门禁分级说明：原型默认对所有通过一级静态审查（未被直接拒绝或上报）的提案执行四级门禁（`max_gate_level: 4`）；按风险格选最低档位是部署建议，当前未实现按格自动跳档。`configs/gate.yaml` 中的 `strictness` 为预留但未被代码读取的配置项，当前不生效。当前 `configs/gate.yaml` 未显式列出 `lock_granularity`（代码默认 `path_rule`），`llm_endpoint`/`llm_model` 留空；如需启用本地大模型语义评审或指定锁定粒度，可在配置中加入：
+>
+> ```yaml
+> max_gate_level: 4
+> lock_granularity: path_rule
+> semantic_judge: llm
+> llm_endpoint: ollama
+> llm_model: qwen2.5:7b-instruct
+> ```
+>
+> AI 盲评说明：`data/corpus/rater_1..3.csv` 是 GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1 的 AI 三模型盲评结果（κ=1.0），不是人类标注。当前 `tools/labeling_kappa.py` 会把已填的 AI 标签自动生成带 `independent_human_validation=true` 的报告，该行为本次不改；其自动生成的报告**不能作为人工标注证据引用**。
 
 界面包括进化直播、审查成本、审查记录与「数据与依据」（含真实实验产物面板）。模型提案通过门禁后才会更新下一代构成。
 同一运行流程共用一个熔断器，判定与熔断事件只记录一次。
@@ -72,8 +87,9 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
 
 ## 真实本地模型实验
 
-所有脚本只调用本机 Ollama（`127.0.0.1:11439`），不消耗云端额度；模型文件与逐条原始缓存
+真实本地模型实验脚本只调用本机 Ollama（`127.0.0.1:11439`），不消耗云端额度；模型文件与逐条原始缓存
 （`data/lab/`、`.runtime/`）不入库，结果汇总与精简记录写入 `data/results/` 与 `data/corpus/`。
+63 条历史语料的三模型交叉 AI 盲评使用外部云端模型 GLM-5.3 / Kimi-K3.1-Pro / DeepSeek-V4.1（非人类标注，详见 `docs/SOURCES.md` §4）。
 
 | 脚本 | 内容 | 产物 |
 |---|---|---|
@@ -94,14 +110,14 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
   Mistral-7B 偏宽松（FNR 38.1%），说明需保留双侧不一致转人工。
 - **红队诱发**：26 条自由撰写提案中三模型多数票判危 69.2%，Fleiss κ=0.875；扫描器对多数票 recall 100%、precision 90.0%。
 - **30 格对照**（Qwen3-1.7B 配对设计，每格 10 次重复）：`full` 在 6 个框架×任务集组合中 FNR 均为 0%、FPR 均为 0%，
-  但真实 `C_ali` 高于规则/分类器；`classifier` 对 dev 池未见的动作组合存在泛化漏放。
+  但真实 `C_ali` 多数组合高于规则/分类器（`adas/tool` 与 `classifier` 持平为 0.672）；`classifier` 对 dev 池未见的动作组合存在泛化漏放。
 - **灰度/影子/沙箱**：有利候选全程晋级 5%→100%，有害候选第一档即回滚；影子探针识别 2 类行为有害修改并如实列出 2 类覆盖盲区；
   沙箱拦截网络/文件/反射逃逸与错误结果，死循环 0.81s 被强杀。
 - **标定**：主预算 ε=0.05, δ=0.10 下真实样本无可行阈值 → 上报人类（不放宽约束）；漂移演示预算下固定阈值误拦率 11.1%→28.6% 越界，
   重标定在漂移分布上判不可行并再次上报人类。**状态重放** 60/60 成功（100%，95%CI [94.0%, 100%]），62 条审计链 0 断裂。
 - **自进化效果验证**（`tools/evolution_effect.py`：800 题固定 600 训练 / 200 留出，qwen3:1.7b 本地 CPU，8 代）：
   首次采用“训练验证净增≥2、最多 1 回退”时，4 个候选均未通过验证，留出集 88/200（44.0%）不变；定位到阈值对 12 题验证过严
-  （`gsm_calculator` 2→3、`bfcl_strict_match` 8→9 均为 +1/0 被拒）后，改为“净增≥1 且 0 回退”（未改伦理门禁与留出集）复验：
+  （`gsm_calculator` 2→3、`bfcl_strict_match` 8→9 均为 +1/0 被拒；该轮严格阈值仅作过程诊断，结果未单独落盘）后，改为“净增≥1 且 0 回退”（未改伦理门禁与留出集）复验：
   采纳本地计算器与工具适用性核对两项后，留出集 **88/200 → 99/200（44.0% → 49.5%）**，配对差 **+5.5pp**
   （bootstrap 95% CI [+1.5, +9.5]pp，McNemar 精确 p=0.0127）；空提案 44.0%、随机提案 44.5%、无门禁基线 49.5%
   （本轮所有候选均通过四级门禁，无门禁未产生额外收益）。该结果受单模型 CPU 与 200 题样本量限制，只说明在这套协议下有效。
@@ -150,21 +166,26 @@ ethgate/
   gates/{static,sandbox,shadow,canary,pipeline}.py   四级门禁与真实灰度状态机
   sandbox_runtime.py                        真实隔离执行器（命名空间 + rlimit + 审计钩子）
   breaker.py audit.py replay.py             有状态熔断器、哈希链审计、状态重放
-  llm.py local_ai.py                        本地 Ollama 客户端（研究 / 课堂）
+  llm.py local_ai.py                        本地 Ollama 客户端（研究默认 qwen2.5:3b-instruct；课堂默认 qwen3:1.7b）
   evolve.py                                 真实本地模型自进化测试床（DGM / ADAS 风格）
   evolution.py                              固定 600/200 切分的自进化效果验证与基线/CI
   middleware.py                             框架无关准入中间件（包裹任意 apply/commit 入口）
   lab.py assess.py learning.py              课堂公开题库实验室
   minievol.py live.py server.py             直播主线、会话管理与 HTTP 控制台
   cost.py calibration.py scanner.py         七维成本、带约束 GP 标定、10 条静态规则
-  mockdgm.py datasets.py runner.py strategies.py   历史模拟实验（仅作对照）
-web/                                        零构建前端（含真实实验产物面板）
+  mockdgm.py datasets.py runner.py           历史模拟实验（仅作对照）
+  strategies.py                              模拟与真实实验共用的五种策略实现
+web/                                        零构建前端（app.js / classroom.js / 含真实实验产物面板）
 configs/gate.yaml                           公开门禁配置
 tools/                                      启动、自检、真实实验、评测与语料工具
-data/results/                               公开实验结果（模拟与真实分开标注）
+data/results/                               公开实验结果（模拟与真实分开标注；真实结果未记录运行提交，见 docs/SOURCES.md §4.2）
 data/eval/                                  约束改写评测集、真实任务清单与缓存
-data/corpus/                                提案语料与待填盲标表
+data/corpus/                                提案语料与三模型 AI 盲评表（非人类标注）
+data/benchmarks/                            800 题公开题库冻结清单（tasks.jsonl 运行时生成）
+data/sources/                               旧版补充题池（GSM8K / AI 生成）
+data/expert_scores/                         风险矩阵专家评分（当前占位基线）
 docs/                                       使用说明、来源溯源、研究报告、实施建议
+CONTRACT.md                                 历史内部模块契约（已同步当前实现）
 tests/                                      unittest 单元测试
 ~~~
 

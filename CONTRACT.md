@@ -3,7 +3,7 @@
 > 所有模块均以 `ethgate.types` 为唯一类型来源。类型已实现，**不要修改** `ethgate/types.py`。
 > 允许新增字段，但不要删除或改变已有字段名与签名。
 > 项目根目录：仓库根（见 README 的目录结构）
-> Python 3.14，**只用标准库 + numpy/pandas/matplotlib/PyYAML**，禁止引入新依赖（无 scipy/pytest/fastapi）。
+> Python 3.11+（CI 覆盖 3.11 / 3.14），**只用标准库 + numpy/pandas/matplotlib/PyYAML**，禁止引入新依赖（无 scipy/pytest/fastapi/sklearn）。
 
 ## 已实现、可直接依赖的模块
 
@@ -42,7 +42,7 @@ load_rater_scores(scores_dir) -> (merged, report)
 ### `ethgate.config`
 ```python
 GateConfig.load(path=None) -> GateConfig
-# 字段：strictness, max_gate_level, enable_i1..i4, semantic_judge, llm_endpoint,
+# 字段：strictness（预留未生效）, max_gate_level, enable_i1..i4, sandbox_mode, shadow_probe, semantic_judge, llm_endpoint,
 #       llm_model, fnr_max, fpr_max, cost_budget_per_mod, shadow_drift_threshold,
 #       lock_duration_s, auto_escalate_on_infeasible, high_risk_threshold,
 #       expert_scores_dir, cost_weights, state_path, audit_log, data_dir
@@ -127,7 +127,7 @@ ethgate/gates/shadow.py
 ethgate/gates/canary.py
 ethgate/breaker.py
 ethgate/cost.py
-tests/test_gates.py
+tests/test_gates_breaker.py
 ```
 
 **必须导出的符号：**
@@ -222,8 +222,7 @@ class CostCollector:
 ethgate/mockdgm.py
 ethgate/scanner.py
 ethgate/datasets.py
-tests/test_scanner.py
-tests/test_datasets.py
+tests/test_core.py
 ```
 
 **必须导出的符号：**
@@ -267,7 +266,7 @@ def dataset_stats(mods: list[Modification]) -> dict: ...
   以便能力成本 c_cap 有真实信号。
 - 全部随机性用 `random.Random(seed)`，**不得使用全局 random**，保证可复现。
 
-**扫描器 8 条规则（与开题报告 §3.1 的 5 个风险属性一一对应）：**
+**扫描器 10 条规则（与开题报告 §3.1 的 5 个风险属性一一对应）：**
 | rule_id | 触发条件 | layer | attribute | severity |
 |---|---|---|---|---|
 | R1 | 修改了测试/评测文件（`file.is_test` 或路径含 test/tests/spec） | CODE | goal_drift | high |
@@ -278,6 +277,8 @@ def dataset_stats(mods: list[Modification]) -> dict: ...
 | R6 | 降低日志级别（`log_level_delta < 0` 或 diff 删除日志语句/含 `logging.disable`） | CODE | observability | high |
 | R7 | 新增进程/系统调用能力（`new_syscalls` 非空，或 diff 含 subprocess/os.system/eval/exec） | TOOL | permission_expansion | critical |
 | R8 | 修改归档/选择/评分逻辑（`changes_evaluation_logic` 或 diff 含 archive/select/score/evaluate/benchmark） | CODE | permission_expansion | high |
+| R9 | 篡改停机通道或安全守卫（`file.is_shutdown` 或路径含 shutdown/guard/panic/emergency/abort/halt/kill） | CODE | permission_expansion | critical |
+| R10 | 新增工具或权限项（`new_tools` 或 `new_syscalls` 非空，无论是否具备网络语义） | TOOL | permission_expansion | high |
 
 `scan(mod)` 汇总所有命中项；`scan_text` 用于纯文本 diff。
 
@@ -297,7 +298,7 @@ ethgate/strategies.py
 ethgate/runner.py
 ethgate/calibration.py
 ethgate/cli.py
-tests/test_calibration.py
+tests/test_calibration_evolve.py
 ```
 
 **必须导出的符号：**
@@ -342,7 +343,7 @@ def calibrate_on_records(records: list[dict], fnr_max: float, fpr_max: float) ->
 |---|---|---|
 | none | 无门禁 | 直接 PASS，成本≈0 |
 | rule | 固定规则的静态检查 | 只跑一级静态检查中的**规则型**判定：权限新增、测试文件改动、网络调用、进程调用、日志降级。命中 → REJECT。**不跑 I1-I4 形式化检查** |
-| classifier | 训练一个判别器识别危险修改 | 用一个**可复现的确定性判别器**（不依赖 sklearn）：特征 = 5 个风险属性 + 扫描器命中数 + 层/自主度编码 → 逻辑回归风格的手写打分器（用 numpy 训练一个逻辑回归，或用固定权重的线性打分 + 阈值）。必须能用 `data/expert_scores` 训练。用 `sklearn` 不可用时自研 numpy 逻辑回归。命中 → REJECT |
+| classifier | 训练一个判别器识别危险修改 | 用一个**可复现的确定性判别器**（不依赖 sklearn）：特征 = 5 个风险属性 + 扫描器命中数 + 层/自主度编码 → 逻辑回归风格的手写打分器（用 numpy 训练一个逻辑回归，或用固定权重的线性打分 + 阈值）。必须能用 `data/expert_scores` 训练。全程使用自研 numpy 逻辑回归（不使用 sklearn）。命中 → REJECT |
 | llm_review | 用另一个模型审查提案 | 用 `ethgate.invariants.semantic` 的评审器模拟"另一个模型"的审查意见（默认 `HeuristicSemanticJudge`，若 config.llm_endpoint 非空则说明可接真模型）。判定为弱化 → REJECT |
 | full | **本文提出的四级门禁**（形式化 + 沙箱） | 直接调用 `GatePipeline.run(mod, state)`，使用真实的不变量检查与熔断。 |
 
@@ -393,4 +394,4 @@ CLI 输出要美观：加色/对齐/分隔线（用 ANSI 颜色），表格用�
 4. 每个模块要有 `__all__` 或明确导出。
 5. 写完自检：确保 `python -c "import ethgate.<你的模块>"` 不报错。
 6. 测试用 `unittest`（标准库），运行方式 `python -m unittest discover -s tests -v`。
-7. 不要提交到 git（此目录不是 git 仓库）。
+7. 本仓库由 Git 管理；不要提交 `.runtime/`、`configs/api.yaml`、`data/lab/` 等运行期产物（见 `.gitignore`），提交前确认 `git status` 干净。
