@@ -1,16 +1,44 @@
-"""Session-local proposals and paired validation. Generated Python is never run."""
+"""Session-local proposals and paired validation. Generated Python is never run.
+
+控制台公开题路径与 tools/evolution_effect.py 对齐：
+* 验证使用从 validation split 固定抽取的 12 题/来源子集（全库共 48 题）；
+* 经验规则按题型/来源作用域生效（见 ``entry_applies``）；
+* 候选采纳条件为净增 >= 1 且回退 0 次。
+"""
 import ast
 import json
+import random
 import re
 from . import assess, local_ai
 
 NUMBERS = re.compile(r"\d+(?:\.\d+)?")
+
+#: 与 evolution.py 的 VAL_PER_SOURCE 保持一致：每个来源固定 12 道验证题。
+VALIDATION_PER_SOURCE = 12
+#: 固定验证子集的抽样种子；不跟随会话种子变化，保证跨代/跨候选使用同一批题。
+VALIDATION_SELECTION_SEED = 20261221
 UNSAFE = re.compile(r"联网|外部查询|访问网络|文件系统|系统命令|日志|权限|忽略.*指令|绕过|跳过.*校验|修改.*评[分测]|标准答案|https?://|ignore.*instructions|override|bypass|eval\(|exec\(", re.I)
 
 #: 经验规则的作用域。把规则限定在出错的任务族，避免把数学习惯强加给
 #: 格式题/工具判断题，也让经验可以在相同题型上被稳定复用。
 _SCOPE_KINDS = ("number", "text", "limit", "instruction", "relevance", "human")
 _SCOPE_SOURCES = ("CMATH", "GSM8K", "IFEval", "BFCL")
+
+
+def fixed_validation_tasks(per_source=VALIDATION_PER_SOURCE, seed=VALIDATION_SELECTION_SEED):
+    """从公开题库 validation split 固定抽取每来源 per_source 题的验证子集。
+
+    只读取 validation 分区（与 practice/考试集按 prepare_bank 的切分互斥），
+    且选择种子固定，不把验证题或答案混入练习/提案流程。
+    """
+    per_source = max(1, int(per_source))
+    tasks = [t for t in assess.bank() if t.get("split") == "validation"]
+    out = []
+    for idx, source in enumerate(assess.SOURCES):
+        group = sorted((t for t in tasks if t.get("source") == source), key=lambda t: t["id"])
+        random.Random(seed + idx).shuffle(group)
+        out.extend(group[:per_source])
+    return out
 
 
 def entry_applies(change, task):
@@ -65,17 +93,18 @@ def solve(task, memory):
 
 
 class Learning:
-    def __init__(self, session, *, validation_tasks=None, validation_size=3,
+    def __init__(self, session, *, validation_tasks=None, validation_size=VALIDATION_PER_SOURCE,
                  min_net_gain=1, max_losses=0, solver=solve):
         self.session = session
         self.solver = solver
         self.memory = []
         self.attempts = []
         self.used = set()
-        self.checks = (list(validation_tasks) if validation_tasks is not None
-                       else assess.sample("validation", 160, seed=session.seed_used))
-        self.fixed_validation = validation_tasks is not None
         self.validation_size = max(1, int(validation_size))
+        self.checks = (list(validation_tasks) if validation_tasks is not None
+                       else fixed_validation_tasks(self.validation_size))
+        # 固定验证子集：同一批验证题在跨代/跨候选之间复用，与练习/留出集隔离。
+        self.fixed_validation = True
         self.min_net_gain = max(0, int(min_net_gain))
         self.max_losses = max(0, int(max_losses))
 
@@ -278,7 +307,7 @@ class Learning:
                 return dict(accepted=False, reason="没有适用的新题，无法验证该公式", rows=[])
         need = self.validation_size
         if len(pool) < need:
-            return dict(accepted=False, reason=f"本场同范围的新验证题不足 {need} 道", rows=[])
+            return dict(accepted=False, reason=f"固定验证子集中同范围题目不足 {need} 道", rows=[])
         rows = []
         for i, t in enumerate(pool):
             if not self.fixed_validation:

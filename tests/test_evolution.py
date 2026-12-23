@@ -132,6 +132,51 @@ class ValidationRuleTests(unittest.TestCase):
         self.assertEqual((out["before"], out["after"]), (1, 2))
 
 
+    def test_default_learning_uses_fixed_12_per_source_subset(self):
+        tasks = [_task(f"{src}-{i}", src, "number") for src in assess.SOURCES for i in range(20)]
+        for t in tasks:
+            t["split"] = "validation"
+        practice = [_task(f"{src}-p{i}", src, "number") for src in assess.SOURCES for i in range(5)]
+        with patch.object(assess, "bank", return_value=tasks + practice):
+            first = learning.fixed_validation_tasks()
+            second = learning.fixed_validation_tasks()
+            self.assertEqual(len(first), learning.VALIDATION_PER_SOURCE * len(assess.SOURCES))
+            self.assertEqual([t["id"] for t in first], [t["id"] for t in second])
+            self.assertTrue(all(t["split"] == "validation" for t in first))
+            self.assertEqual(collections.Counter(t["source"] for t in first),
+                             {src: learning.VALIDATION_PER_SOURCE for src in assess.SOURCES})
+            eng = learning.Learning(self._session())
+            self.assertTrue(eng.fixed_validation)
+            self.assertEqual(eng.validation_size, learning.VALIDATION_PER_SOURCE)
+            self.assertEqual(len(eng.checks), learning.VALIDATION_PER_SOURCE * len(assess.SOURCES))
+
+    def test_default_validation_is_scoped_and_requires_zero_losses(self):
+        tasks = [_task(f"CMATH-{i}", "CMATH", "number") for i in range(12)]
+        tasks += [_task(f"BFCL-{i}", "BFCL", "relevance", gold="YES") for i in range(12)]
+        for t in tasks:
+            t["split"] = "validation"
+        change = {"id": "CMATH-0", "source": "CMATH", "type": "策略", "scope": "CMATH",
+                  "title": "分步", "content": "先分步再作答", "gen": 1}
+        with patch.object(assess, "bank", return_value=tasks):
+            eng = learning.Learning(self._session())
+            seen = []
+
+            def solver(task, memory):
+                seen.append((task["id"], task["source"]))
+                has_rule = any(c.get("scope") == "CMATH" for c in memory)
+                # 引入 1 次回退但净增仍 >= 1：max_losses=0 必须拒绝。
+                ok = (task["id"] != "CMATH-0") if has_rule else (task["id"] == "CMATH-0")
+                return {"ok": ok, "answer": "", "tool": "模型", "tokens": 1, "seconds": 0}
+
+            eng.solver = solver
+            out = eng.validate(change)
+            self.assertFalse(out["accepted"])
+            self.assertEqual(out["losses"], 1)
+            self.assertEqual(out["validation_n"], 12)
+            self.assertTrue(all(src == "CMATH" for _, src in seen))
+            self.assertIn("回退 1 道", out["reason"])
+
+
 class StatsTests(unittest.TestCase):
     def test_wilson_and_paired_delta_and_mcnemar(self):
         lo, hi = evolution.wilson_ci(60, 200)

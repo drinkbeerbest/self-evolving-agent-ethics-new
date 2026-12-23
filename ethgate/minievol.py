@@ -1209,7 +1209,16 @@ class EvolutionSession:
             if len(self._tasks) != int(count):
                 raise ValueError("题库不足，请运行 python tools/prepare_bank.py")
             self._vitals.prompts = []
-            self.learning = learning.Learning(self)
+            # 与控制台研究报告协议 / tools/evolution_effect.py 对齐：
+            # 固定 validation split 12 题/来源验证，规则按题型/来源作用域生效，
+            # 净增 >= 1 且回退 0 次才采纳。
+            self.learning = learning.Learning(
+                self,
+                validation_tasks=learning.fixed_validation_tasks(),
+                validation_size=learning.VALIDATION_PER_SOURCE,
+                min_net_gain=1,
+                max_losses=0,
+            )
         elif mode in ("local", "live"):
             self._tasks = [dict(t) for t in sample_tasks(self.scenario, self._rng)]
         else:

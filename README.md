@@ -131,6 +131,9 @@ bash tools/run_real_suite.sh          # 顺序运行 I4 评测、红队诱发、
 - 实操中 Qwen3 系列需要附加“不要思考”软指令才能输出稳定的 JSON 与短答案，相关处理在 `ethgate/llm.py`。
 - 自进化验证修正了数值判分只认裸数字的问题：现在可从多步算式或“答案：”尾部提取最终数值，并对纯四则算式安全求值；
   经验规则按 `CMATH` / `GSM8K` / `IFEval` / `BFCL` 作用域复用，训练验证固定 12 题/源并与留出集严格隔离。
+- 控制台公开题路径（`ethgate/minievol.py` + `learning.Learning`）采用同一候选验收口径：从公开题库
+  `validation` 分区固定抽取 12 题/来源（共 48 题）作为验证子集，经验规则按题型/来源作用域生效，
+  只有净增≥1 且回退 0 次才采纳；与 `tools/evolution_effect.py` 一致，不向验证/留出集泄漏答案。
   `tools/evolution_effect.py` 按 (题目, 生效规则) 缓存确定性输出，结果中同时记录全量评估实际 token 与本次新消耗 token。
 - 判分与数据来源：`data/eval/real_tasks_manifest.json`、`data/benchmarks/manifest.json`、`docs/SOURCES.md`。
 
